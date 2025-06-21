@@ -9,55 +9,27 @@ const Profile = ({ setIsLoggedIn }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const loadUserData = () => {
-      window.scrollTo(0, 0);
+    const fetchUserStats = async (role) => {
+      if (role !== 'admin') return;
+  
       try {
-        const userRaw = localStorage.getItem('user');
-        console.log('Raw user data from localStorage:', userRaw);
-        
-        const userData = JSON.parse(userRaw);
-        console.log('Parsed user data:', userData);
-        
-        const token = localStorage.getItem('token');
-        console.log('Token exists:', !!token);
-
-        if (!userData || !token || !['admin', 'user'].includes(userData?.role)) {
-          console.log('Missing required user data, redirecting to login');
-          navigate('/login');
-          return;
+        const responseUsers = await fetch('https://lawatch-api.onrender.com/api/stats/users', {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          },
+        });
+        if (responseUsers.ok) {
+          const dataUsers = await responseUsers.json();
+          setStats((prevStats) => ({
+            ...prevStats,
+            users: dataUsers.usersCount,
+          }));
+        } else {
+          console.error('Failed to fetch users:', await responseUsers.text());
         }
-
-        setUser(userData);
-        fetchUserStats(userData.role);
-      } catch (error) {
-        console.error('Profile load error:', error);
-        navigate('/login');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-  const fetchUserStats = async (role) => {
-    if (role !== 'admin') return;
-
-    try {
-      const responseUsers = await fetch('https://lawatch-api.onrender.com/api/stats/users', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`, // Add token if required
-        },
-      });
-      if (responseUsers.ok) {
-        const dataUsers = await responseUsers.json();
-        setStats((prevStats) => ({
-          ...prevStats,
-          users: dataUsers.usersCount,
-        }));
-      } else {
-        console.error('Failed to fetch users:', await responseUsers.text());
-      }
-
-      //Fetch reports count
+      
+        //Fetch reports count
       //const responseReports = await fetch('https://lawatch-api.onrender.com/api/stats/reports', {
         //method: 'GET',
         //headers: {
@@ -73,11 +45,39 @@ const Profile = ({ setIsLoggedIn }) => {
       //} else {
         //console.error('Failed to fetch reports:', await responseReports.text());
       //}
-    //} catch (error) {
-      //console.error('Failed to load stats:', error);
-    //}
-  };
-
+      } catch (error) {
+        console.error('Error fetching user stats:', error);
+      }
+    };
+  
+    const loadUserData = () => {
+      window.scrollTo(0, 0);
+      try {
+        const userRaw = localStorage.getItem('user');
+        console.log('Raw user data from localStorage:', userRaw);
+        
+        const userData = JSON.parse(userRaw);
+        console.log('Parsed user data:', userData);
+        
+        const token = localStorage.getItem('token');
+        console.log('Token exists:', !!token);
+  
+        if (!userData || !token || !['admin', 'user'].includes(userData?.role)) {
+          console.log('Missing required user data, redirecting to login');
+          navigate('/login');
+          return;
+        }
+  
+        setUser(userData);
+        fetchUserStats(userData.role);
+      } catch (error) {
+        console.error('Profile load error:', error);
+        navigate('/login');
+      } finally {
+        setLoading(false);
+      }
+    };
+  
     loadUserData();
   }, [navigate]);
 
@@ -125,12 +125,12 @@ const Profile = ({ setIsLoggedIn }) => {
               {user?.role === 'admin' ? (
                 <>
                   <StatCard value={stats.users} label="Registered Users" icon="users" />
-                  <StatCard value="440" label="Reports Generated" icon="reports" /> //change on defense day
+                  <StatCard value="440" label="Reports Generated" icon="reports" /> {/* change on defense day */}
                   <StatCard value={stats.stations} label="Monitoring Stations" icon="stations" />
                 </>
               ) : (
                 <>
-                  <StatCard value="440" label="Total Reports" icon="reports" /> //change on defense day
+                  <StatCard value="440" label="Total Reports" icon="reports" /> {/* change on defense day */}
                   <StatCard value={stats.stations} label="Monitoring Stations" icon="stations" />
                   <StatCard value="Active" label="Account Status" icon="status" />
                 </>
