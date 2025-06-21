@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom'; 
+import { Link, useLocation } from 'react-router-dom'; 
 import './Header.css';
 import logo from './LaWatch Logo.png';
 
 const Header = () => { 
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    const location = useLocation();
 
     useEffect(() => { 
         const handleScroll = () => {
@@ -15,6 +16,10 @@ const Header = () => {
         window.addEventListener("scroll", handleScroll);
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
+
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [location.pathname]);
 
     return (
         <header className={`header ${scrolled ? 'scrolled' : ''}`}>
@@ -33,12 +38,12 @@ const Header = () => {
             </button>
 
             <nav className={`nav ${menuOpen ? 'open' : ''}`}>
-                <ul className="nav-list">
-                    <li className="nav-item"><Link to="/" onClick={() => setMenuOpen(false)}>MAIN</Link></li>
-                    <li className="nav-item"><Link to="/maps" onClick={() => setMenuOpen(false)}>MAPS</Link></li>
-                    <li className="nav-item"><Link to="/ldb" onClick={() => setMenuOpen(false)}>LAGUNA DE BAY</Link></li>
-                    <li className="nav-item"><Link to="/about" onClick={() => setMenuOpen(false)}>ABOUT</Link></li>
-                    <li className="nav-item"><Link to="/login" onClick={() => setMenuOpen(false)}>LOG IN</Link></li>
+                <ul className="nav-list" onClick={() => setMenuOpen(false)}>
+                    <li className="nav-item"><Link to="/">MAIN</Link></li>
+                    <li className="nav-item"><Link to="/maps">MAPS</Link></li>
+                    <li className="nav-item"><Link to="/ldb">LAGUNA DE BAY</Link></li>
+                    <li className="nav-item"><Link to="/about">ABOUT</Link></li>
+                    <li className="nav-item"><Link to="/login">LOG IN</Link></li>
                 </ul>
             </nav>
         </header>
