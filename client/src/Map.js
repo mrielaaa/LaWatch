@@ -1,12 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import DateSelector from './DateSelector'; 
-import ContaminationMap from './ContaminationMap'; 
-import { processData } from './dataProcessors'; 
+import ContaminationMap from './ContaminationMap';
+import Papa from 'papaparse';
+
+const getYearFromDate = (dateStr) => {
+  // Assumes dateStr is in YYYY-MM-DD or similar format
+  if (!dateStr) return '2025'; // default to most recent
+  const d = new Date(dateStr);
+  return d.getFullYear().toString();
+};
 
 const Map = () => {
-  useEffect(() => {
-      window.scrollTo(0, 0);
-  }, []);
   const [geoJSONData, setGeoJSONData] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [availableDates, setAvailableDates] = useState([]);
@@ -14,73 +18,119 @@ const Map = () => {
     agricultural: false,
     industrial: false
   });
+  const [isLoading, setIsLoading] = useState(true);
+  const [selectedYear, setSelectedYear] = useState('2025');
 
+  // Load available dates and set initial year
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const geoJSONs = await Promise.all([
-          fetch('/agricultural_areas_2023.geojson').then(r => r.json()).then(data => ({...data, areaType: 'agricultural'})),
-          fetch('/agricultural_areas_2024.geojson').then(r => r.json()).then(data => ({...data, areaType: 'agricultural'})),
-          fetch('/agricultural_areas_2025.geojson').then(r => r.json()).then(data => ({...data, areaType: 'agricultural'})),
-          fetch('/industrial_areas_2023.geojson').then(r => r.json()).then(data => ({...data, areaType: 'industrial'})),
-          fetch('/industrial_areas_2024.geojson').then(r => r.json()).then(data => ({...data, areaType: 'industrial'})),
-          fetch('/industrial_areas_2025.geojson').then(r => r.json()).then(data => ({...data, areaType: 'industrial'})),
-        ]);
+    const dates = new Set();
+    fetch('/contamination_prediction.csv')
+      .then(r => r.text())
+      .then(text => {
+        Papa.parse(text, {
+          header: true,
+          step: (result) => result.data.date && dates.add(result.data.date),
+          complete: () => {
+            const sortedDates = Array.from(dates).sort();
+            setAvailableDates(sortedDates);
+            // Set initial year based on most recent date
+            if (sortedDates.length) {
+              setSelectedYear(getYearFromDate(sortedDates[sortedDates.length - 1]));
+            }
+            setIsLoading(false);
+          }
+        });
+      });
+  }, []);
 
-        const processedData = await processData('/contamination_prediction.csv', geoJSONs);
-        setGeoJSONData(processedData);
-        
-        //Extract all unique dates from the processed data
-        const allDates = processedData.flatMap(g => 
-          g.features.flatMap(f => 
-            f.properties.readings?.map(r => r.date) || []
-          )
-        );
-        setAvailableDates([...new Set(allDates)]);
-        
-      } catch (error) {
-        console.error('Error loading data:', error);
-      }
-    };
+  // Load GeoJSON only for selected year
+  const loadGeoJSONData = useCallback(async (year) => {
+    setIsLoading(true);
+    try {
+      const [agri, ind] = await Promise.all([
+        fetch(`/agricultural_areas_${year}.geojson`).then(r => r.json()),
+        fetch(`/industrial_areas_${year}.geojson`).then(r => r.json())
+      ]);
+      setGeoJSONData([
+        { ...agri, areaType: 'agricultural' },
+        { ...ind, areaType: 'industrial' }
+      ]);
+    } catch (error) {
+      console.error('Loading error:', error);
+    }
+    setIsLoading(false);
+  }, []);
 
-    loadData();
+  // Reload GeoJSON when year changes
+  useEffect(() => {
+    if (selectedYear) {
+      loadGeoJSONData(selectedYear);
+    }
+  }, [selectedYear, loadGeoJSONData]);
+
+  // Update year when date changes
+  useEffect(() => {
+    if (selectedDate) {
+      setSelectedYear(getYearFromDate(selectedDate));
+    }
+  }, [selectedDate]);
+
+  const handleAreaTypeToggle = useCallback((type) => {
+    setActiveAreaTypes(prev => ({
+      ...prev,
+      [type]: !prev[type]
+    }));
   }, []);
 
   return (
-    <div className="app">
-      <div className="map-controls">
+    <div className="app" style={{ position: 'relative' }}>
+      {isLoading && (
+        <div style={{
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          backgroundColor: 'rgba(255,255,255,0.8)',
+          display: 'flex', justifyContent: 'center', alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div>Loading map data...</div>
+        </div>
+      )}
+      <div className="map-controls" style={{
+        padding: '10px',
+        backgroundColor: '#f8f9fa',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+        zIndex: 500,
+        position: 'relative'
+      }}>
         <DateSelector 
           availableDates={availableDates} 
           onDateChange={setSelectedDate} 
+          isLoading={isLoading}
         />
-        <div className="area-type-toggles">
-          <label>
+        <div className="area-type-toggles" style={{ marginTop: '10px' }}>
+          <label style={{ marginRight: '15px', display: 'inline-flex', alignItems: 'center' }}>
             <input
               type="checkbox"
               checked={activeAreaTypes.agricultural}
-              onChange={() => setActiveAreaTypes(prev => ({
-                ...prev,
-                agricultural: !prev.agricultural
-              }))}
+              onChange={() => handleAreaTypeToggle('agricultural')}
+              style={{ marginRight: '5px' }}
             />
-            Agricultural
+            Agricultural Areas
           </label>
-          <label>
+          <label style={{ display: 'inline-flex', alignItems: 'center' }}>
             <input
               type="checkbox"
               checked={activeAreaTypes.industrial}
-              onChange={() => setActiveAreaTypes(prev => ({
-                ...prev,
-                industrial: !prev.industrial
-              }))}
+              onChange={() => handleAreaTypeToggle('industrial')}
+              style={{ marginRight: '5px' }}
             />
-            Industrial
+            Industrial Areas
           </label>
         </div>
       </div>
       <ContaminationMap 
         geoJSONData={geoJSONData} 
-        selectedDate={selectedDate}
+        selectedDate={selectedDate}ctedDate={selectedDate}
         activeAreaTypes={activeAreaTypes}
       />
     </div>
