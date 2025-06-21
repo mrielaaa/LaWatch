@@ -96,6 +96,7 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
   });
 
   const [csvData, setCsvData] = useState([]);
+  const [isLoadingData, setIsLoadingData] = useState(false);
 
   //Load and parse CSV data
   useEffect(() => {
@@ -270,49 +271,12 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
     return { metals: metalsMax, waterQuality: waterQualityMax };
   }, [csvData]);
 
-  //Style functions
-  const getZoneStyle = (feature = {}) => {
-    const name = feature.properties?.name || '';
-    const isAgri = name.toLowerCase().includes('agricultural') || name.toLowerCase().includes('agri');
-    return {
-      fillColor: isAgri ? '#a3e635' : '#60a5fa', 
-      fillOpacity: 0.25,
-      weight: 2,
-      color: isAgri ? '#65a30d' : '#2563eb', 
-      dashArray: '3', 
-    };
-  };
-
   //Highlight style for hover
   const highlightStyle = {
     weight: 4,
     color: '#2563eb', 
     fillOpacity: 0.45,
     dashArray: '',
-  };
-
-  const onEachFeature = (feature, layer) => {
-    const name = feature.properties?.name || '';
-    const isAgri = name.toLowerCase().includes('agricultural') || name.toLowerCase().includes('agri');
-    const areaType = isAgri ? 'Agricultural Area' : 'Industrial Area';
-
-    // Tooltip on hover
-    layer.bindTooltip(
-      `<strong>${name}</strong><br/>${areaType}`,
-      { sticky: true }
-    );
-
-    //Highlight on mouseover
-    layer.on({
-      mouseover: (e) => {
-        e.target.setStyle(highlightStyle);
-        e.target.openTooltip();
-      },
-      mouseout: (e) => {
-        e.target.setStyle(getZoneStyle(feature));
-        e.target.closeTooltip();
-      },
-    });
   };
 
   //Returns true if any metal or water quality layer is active
@@ -334,7 +298,7 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
       fillOpacity: 0.8,
       color: '#333',
       weight: 1,
-      radius: 8 + (value / maxValue) * 8
+      radius: 26 + (value / maxValue) * 26
     };
   };
 
@@ -349,7 +313,7 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
       fillOpacity: 0.7,
       color: '#333',
       weight: 1,
-      radius: 6 + (value / maxValue) * 6
+      radius: 24 + (value / maxValue) * 24
     };
   };
 
@@ -409,6 +373,15 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
     );
   };
 
+  // After filteredZones is computed
+  useEffect(() => {
+    console.log('Filtered zones:', filteredZones.map(z => ({
+      areaType: z.areaType,
+      featuresCount: z.features?.length,
+      firstFeatureName: z.features?.[0]?.properties?.name
+    })));
+  }, [filteredZones]);
+
   return (
     <div style={{ height: '100vh', width: '100%', backgroundColor: 'white' }}>
       <MapContainer center={[14.385799, 121.280192]} zoom={11} style={{ height: '100%', width: '100%' }}>
@@ -419,7 +392,7 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
 
         {filteredZones.map((geoJSON, index) => (
           <GeoJSON
-            key={`zone-${index}`}
+            key={`zone-${geoJSON.areaType}-${geoJSON.name || index}`}
             data={geoJSON}
             style={() => ({
               fillColor: geoJSON.areaType === 'agricultural' ? '#a3e635' : '#60a5fa',
