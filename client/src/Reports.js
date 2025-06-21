@@ -4,13 +4,12 @@ import { CSVLink } from 'react-csv';
 import { PDFDownloadLink, Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import Papa from 'papaparse';
 import './Reports.css';
-import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
-// Import the CSV file directly
+//Import the CSV file directly
 import contaminationData from './contamination_prediction.csv';
 
-// Parameter Classification System
+//Parameter Classification System
 const parameterGroups = {
   metals: [
     { 
@@ -1409,8 +1408,14 @@ const Reports = () => {
                     title: 'Station',
                   },
                   legend: { position: 'none' },
-                  colors: isMetal ? ['#4CAF50', '#FFC107', '#F44336'] : ['#4285F4']
+                  colors: isMetal ? ['#4CAF50', '#FFC107', '#F44336'] : ['#4285F4'],
+                  chartArea: { 
+                  width: window.innerWidth < 768 ? '70%' : '50%',
+                  left: window.innerWidth < 768 ? '25%' : '15%'
+                },
                 }}
+                chartPackages={['corechart', 'controls']}
+                className="responsive-chart"
               />
             </div>
           </section>
