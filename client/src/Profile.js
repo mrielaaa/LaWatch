@@ -58,7 +58,7 @@ const Profile = ({ setIsLoggedIn }) => {
       }
 
       //Fetch reports count
-      const responseReports = await fetch('http://localhost:5000/api/stats/reports', {
+      const responseReports = await fetch('https://lawatch-api.onrender.com/api/stats/reports', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`, //Add token if required
@@ -154,7 +154,7 @@ const Profile = ({ setIsLoggedIn }) => {
                 </div>
               </div>
               <div className="activity-item">
-                <div className="activity-date">3 days ago</div>
+                <div className="activity-date">Yesterday</div>
                 <div className="activity-content">
                   <p>Report generated</p>
                 </div>
