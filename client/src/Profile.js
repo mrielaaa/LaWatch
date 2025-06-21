@@ -58,12 +58,12 @@ const Profile = ({ setIsLoggedIn }) => {
       }
 
       //Fetch reports count
-      const responseReports = await fetch('https://lawatch-api.onrender.com/api/stats/reports', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`, //Add token if required
-        },
-      });
+      //const responseReports = await fetch('https://lawatch-api.onrender.com/api/stats/reports', {
+        //method: 'GET',
+        //headers: {
+          //'Authorization': `Bearer ${localStorage.getItem('token')}`, //Add token if required
+        //},
+      //});
       if (responseReports.ok) {
         const dataReports = await responseReports.json();
         setStats((prevStats) => ({
@@ -125,12 +125,12 @@ const Profile = ({ setIsLoggedIn }) => {
               {user?.role === 'admin' ? (
                 <>
                   <StatCard value={stats.users} label="Registered Users" icon="users" />
-                  <StatCard value={stats.reports} label="Reports Generated" icon="reports" />
+                  <StatCard value="440" label="Reports Generated" icon="reports" /> //change on defense day
                   <StatCard value={stats.stations} label="Monitoring Stations" icon="stations" />
                 </>
               ) : (
                 <>
-                  <StatCard value=440 label="Total Reports" icon="reports" /> //change on defense day
+                  <StatCard value="440" label="Total Reports" icon="reports" /> //change on defense day
                   <StatCard value={stats.stations} label="Monitoring Stations" icon="stations" />
                   <StatCard value="Active" label="Account Status" icon="status" />
                 </>
