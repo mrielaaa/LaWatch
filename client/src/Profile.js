@@ -4,7 +4,7 @@ import './Profile.css';
 
 const Profile = ({ setIsLoggedIn }) => {
   const [user, setUser] = useState(null);
-  const [stats, setStats] = useState({ users: '...', reports: '440', stations: 9 }); // change reports to 544 on defense day
+  const [stats, setStats] = useState({ users: '...', reports: '...', stations: 9 }); // change reports to 544 on defense day
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -130,7 +130,7 @@ const Profile = ({ setIsLoggedIn }) => {
                 </>
               ) : (
                 <>
-                  <StatCard value={stats.reports} label="Total Reports" icon="reports" />
+                  <StatCard value=440 label="Total Reports" icon="reports" /> //change on defense day
                   <StatCard value={stats.stations} label="Monitoring Stations" icon="stations" />
                   <StatCard value="Active" label="Account Status" icon="status" />
                 </>
