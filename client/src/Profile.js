@@ -64,18 +64,18 @@ const Profile = ({ setIsLoggedIn }) => {
           //'Authorization': `Bearer ${localStorage.getItem('token')}`, //Add token if required
         //},
       //});
-      if (responseReports.ok) {
-        const dataReports = await responseReports.json();
-        setStats((prevStats) => ({
-          ...prevStats,
-          reports: dataReports.reportsCount,
-        }));
-      } else {
-        console.error('Failed to fetch reports:', await responseReports.text());
-      }
-    } catch (error) {
-      console.error('Failed to load stats:', error);
-    }
+      //if (responseReports.ok) {
+        //const dataReports = await responseReports.json();
+        //setStats((prevStats) => ({
+          //...prevStats,
+          //reports: dataReports.reportsCount,
+        //}));
+      //} else {
+        //console.error('Failed to fetch reports:', await responseReports.text());
+      //}
+    //} catch (error) {
+      //console.error('Failed to load stats:', error);
+    //}
   };
 
     loadUserData();
