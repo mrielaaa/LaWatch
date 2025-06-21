@@ -41,7 +41,7 @@ const Profile = ({ setIsLoggedIn }) => {
     if (role !== 'admin') return;
 
     try {
-      const responseUsers = await fetch('http://localhost:5000/api/stats/users', {
+      const responseUsers = await fetch('https://lawatch-api.onrender.com/api/stats/users', {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`, // Add token if required
