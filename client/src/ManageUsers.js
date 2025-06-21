@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import './ManageUsers.css'; // Reused profile style
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_URL = process.env.REACT_APP_API_URL || 'https://lawatch-api.onrender.com';
 
 const ManageUsers = (setIsLoggedIn) => {
   const [users, setUsers] = useState([]);
@@ -84,7 +84,7 @@ useEffect(() => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${process.env.REACT_APP_API_URL || ''}/api/users/${userId}`, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'https://lawatch-api.onrender.com'}/api/users/${userId}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -111,7 +111,7 @@ useEffect(() => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${process.env.REACT_APP_API_URL || ''}/api/users/${userId}/role`, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'https://lawatch-api.onrender.com'}/api/users/${userId}/role`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
