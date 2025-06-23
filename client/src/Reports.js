@@ -1333,21 +1333,6 @@ const Reports = () => {
   );
 };
 
-// If you're making API calls, ensure proper headers
-const fetchData = async () => {
-  try {
-    const response = await fetch('https://lawatch-api.onrender.com/api/users', {
-      headers: {
-        'Authorization': `Bearer ${yourToken}`,
-        'Content-Type': 'application/json'
-      }
-    });
-    // Handle response
-  } catch (error) {
-    console.error('API error:', error);
-  }
-};
-
   const renderWaterQualityGuidance = () => {
     if (isMetal) return null;
     return (
