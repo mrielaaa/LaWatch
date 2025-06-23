@@ -47,6 +47,8 @@ const Profile = ({ setIsLoggedIn }) => {
       //}
       } catch (error) {
         console.error('Error fetching user stats:', error);
+      } finally {
+        
       }
     };
   
