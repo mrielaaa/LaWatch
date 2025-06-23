@@ -82,25 +82,15 @@ const LDB = () => {
           Laguna de Bay has been found to contain several heavy metals due to industrial discharge, agricultural runoff, and improper waste disposal. These include:
 
           <ul className="list">
-            <li><strong>Lead (Pb):</strong> Accumulates in fish tissues; causes neurological damage, developmental delays in children, and kidney dysfunction. Contaminates drinking water if untreated.</li>
-
-            <li><strong>Mercury (Hg):</strong> Highly toxic in its methylated form (methylmercury); affects the nervous system and is especially dangerous for pregnant women and infants. Bioaccumulates in fish such as dalag and kanduli.</li>
+            <li><strong>Lead (Pb):</strong> Lead is a potent neurotoxin that causes brain damage, anemia, kidney failure, and developmental delays in children. It accumulates in aquatic organisms, leading to long-term toxicity, reproductive harm, and bioaccumulation in the food chain.</li>
 
             <li><strong>Arsenic (As):</strong> A known carcinogen; long-term exposure increases the risk of skin, lung, and bladder cancers. Found in fish like tilapia from polluted zones. Can also affect aquatic biodiversity and microbial activity.</li>
 
-            <li><strong>Cadmium (Cd):</strong> Damages kidneys and bones over prolonged exposure. In aquatic environments, cadmium inhibits algae growth and affects fish reproduction and enzyme activity.</li>
+            <li><strong>Chromium (Cr):</strong> Chromium(VI) is carcinogenic and linked to lung cancer, while chromium(III) is less toxic but can cause skin allergies. It is highly toxic to aquatic life, damaging fish gills and disrupting microbial communities.</li>
 
-            <li><strong>Chromium (Cr):</strong> Particularly its hexavalent form (Cr⁶⁺) is toxic; linked to lung cancer, skin irritation, and ulcers in humans. For aquatic life, it can disrupt osmoregulation and gill function in fish.</li>
+            <li><strong>Iron (Fe):</strong> Iron is necessary for blood production, but too much can lead to organ damage and conditions like hemochromatosis. Excess iron depletes oxygen in water, harms fish gills, and promotes harmful algal blooms that disrupt ecosystem</li>
 
-            <li><strong>Iron (Fe):</strong> While essential in trace amounts, excess iron promotes algal blooms and can suffocate aquatic organisms by clogging fish gills and altering sediment oxygen levels.</li>
-
-            <li><strong>Copper (Cu):</strong> Affects the gills and liver of fish; toxic to plankton, shellfish, and aquatic plants at elevated levels. In humans, high exposure can cause stomach irritation and liver damage.</li>
-
-            <li><strong>Cobalt (Co):</strong> Can accumulate in aquatic organisms, leading to oxidative stress. In humans, long-term exposure may affect thyroid function and cause cardiomyopathy.</li>
-
-            <li><strong>Nickel (Ni):</strong> Known to cause allergic reactions in humans and may lead to cancer with chronic exposure. In water, nickel impacts fish embryo development and plankton diversity.</li>
-
-            <li><strong>Manganese (Mn):</strong> Essential in trace amounts but neurotoxic when overexposed. In water, excessive Mn affects brain health and can cause "manganism" — a neurological condition with Parkinson-like symptoms.</li>
+            <li><strong>Zinc (Zn):</strong> Zinc is essential for immune function and metabolism for humans, but excessive exposure can cause nausea, vomiting, and copper deficiency. High zinc levels are toxic to fish and aquatic invertebrates, damaging gill function and disrupting reproduction.</li>
           </ul>
 
           <p>
