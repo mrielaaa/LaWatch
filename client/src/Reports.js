@@ -1393,7 +1393,6 @@ const Reports = () => {
           <section className="charts-section">
             <h2>2. Comparative Analysis</h2>
             
-            // Add this to your chart rendering
             <div className="chart-container">
               {filteredData && filteredData.length > 0 ? (
                 <Chart
