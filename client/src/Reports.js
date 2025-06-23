@@ -940,42 +940,35 @@ const Reports = () => {
   const loadData = async () => {
     setIsLoading(true);
     try {
+      // Add error handling for CSV import
       const response = await fetch(contaminationData);
-      const reader = response.body.getReader();
-      const result = await reader.read();
-      const decoder = new TextDecoder('utf-8');
-      const csvString = decoder.decode(result.value);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const csvString = await response.text();
       
       Papa.parse(csvString, {
         header: true,
         complete: (results) => {
-          // Normalize dates and filter out empty ones
           const processedData = results.data
+            .filter(row => row.date) // Ensure date exists
             .map(row => {
-              if (row.date) {
-                // Convert from "1/1/2024" to "2024-01-01" format
-                const [month, day, year] = row.date.split('/');
-                const normalizedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-                return {
-                  ...row,
-                  date: normalizedDate,
-                  originalDate: row.date // Keep original format if needed
-                };
-              }
-              return null;
-            })
-            .filter(Boolean);
+              const [month, day, year] = row.date.split('/');
+              const normalizedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+              return {
+                ...row,
+                date: normalizedDate,
+                originalDate: row.date
+              };
+            });
 
-          console.log('First 5 rows with iron values:', processedData.slice(0, 5).map(row => ({
-            station: row.station,
-            iron: row.iron,
-            date: row.date,
-            originalDate: row.originalDate
-          })));
+          console.log('Loaded data count:', processedData.length);
+          console.log('Sample data:', processedData.slice(0, 3));
 
           const dates = [...new Set(processedData.map(row => row.date))].sort();
           setAvailableDates(dates);
-          if (dates.length > 0) setSelectedDate(dates[0]);
+          setSelectedDate(dates[0] || null);
           setCsvData(processedData);
           setIsLoading(false);
         },
@@ -998,8 +991,12 @@ const Reports = () => {
   if (availableDates.includes(selected)) {
     setSelectedDate(selected);
   } else {
-    // Show error or select nearest available date
-    alert('No data available for this date');
+    console.error('No data available for selected date:', selected);
+    // Optionally select the nearest available date
+    const nearestDate = availableDates.reduce((prev, curr) => 
+      Math.abs(new Date(curr) - new Date(selected)) < Math.abs(new Date(prev) - new Date(selected)) ? curr : prev
+    );
+    setSelectedDate(nearestDate);
   }
 };
 
@@ -1015,32 +1012,38 @@ const Reports = () => {
   const validPresentLevels = getValidPresentLevels(filteredData, selectedParameter, isMetal);
 
   const generateChartData = () => {
-    if (!filteredData.length) return [];
+  if (!filteredData || !filteredData.length) {
+    console.error('No filtered data available for chart');
+    return [['Station', 'Value']]; // Return empty structure
+  }
+  
+  console.log('Generating chart for', filteredData.length, 'stations');
+  
+  const data = [
+    ['Station', 'Value', { role: 'style' }, { role: 'annotation' }]
+  ];
+  
+  filteredData.forEach(item => {
+    const value = getParameterValue(item, selectedParameter);
+    console.log('Processing station:', item.station, 'value:', value);
     
-    const data = [
-      ['Station', 'Value', { role: 'style' }, { role: 'annotation' }]
-    ];
+    const level = isMetal ? getLevel(selectedParameter, value) : 'Measured';
+    let color;
+    if (level === 'Low') color = '#4CAF50';
+    else if (level === 'Moderate') color = '#FFC107';
+    else if (level === 'High') color = '#F44336';
+    else color = '#4285F4';
     
-    filteredData.forEach(item => {
-      const value = getParameterValue(item, selectedParameter);
-      const level = isMetal ? getLevel(selectedParameter, value) : 'Measured';
-      
-      let color;
-      if (level === 'Low') color = '#4CAF50';
-      else if (level === 'Moderate') color = '#FFC107';
-      else if (level === 'High') color = '#F44336';
-      else color = '#4285F4';
-      
-      data.push([
-        item.station, 
-        value, 
-        color, 
-        `${value.toFixed(2)} ${isMetal ? metalStandards[selectedParameter]?.unit || '' : ''}`
-      ]);
-    });
-    
-    return data;
-  };
+    data.push([
+      item.station, 
+      value, 
+      color, 
+      `${value.toFixed(2)} ${isMetal ? metalStandards[selectedParameter]?.unit || '' : ''}`
+    ]);
+  });
+  
+  return data;
+};
 
   const generateCSVData = () => {
     if (!filteredData.length) return [];
@@ -1330,6 +1333,21 @@ const Reports = () => {
   );
 };
 
+// If you're making API calls, ensure proper headers
+const fetchData = async () => {
+  try {
+    const response = await fetch('https://lawatch-api.onrender.com/api/users', {
+      headers: {
+        'Authorization': `Bearer ${yourToken}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    // Handle response
+  } catch (error) {
+    console.error('API error:', error);
+  }
+};
+
   const renderWaterQualityGuidance = () => {
     if (isMetal) return null;
     return (
@@ -1390,33 +1408,37 @@ const Reports = () => {
           <section className="charts-section">
             <h2>2. Comparative Analysis</h2>
             
+            // Add this to your chart rendering
             <div className="chart-container">
-              <Chart
-                width={'100%'}
-                height={'400px'}
-                chartType="BarChart"
-                loader={<div>Loading Chart</div>}
-                data={generateChartData()}
-                options={{
-                  title: `${selectedParameter} Levels by Station (${selectedDate})`,
-                  chartArea: { width: '50%' },
-                  hAxis: {
-                    title: `Value (${getParameterUnit(selectedParameter)})`,
-                    minValue: 0,
-                  },
-                  vAxis: {
-                    title: 'Station',
-                  },
-                  legend: { position: 'none' },
-                  colors: isMetal ? ['#4CAF50', '#FFC107', '#F44336'] : ['#4285F4'],
-                  chartArea: { 
-                  width: window.innerWidth < 768 ? '70%' : '50%',
-                  left: window.innerWidth < 768 ? '25%' : '15%'
-                },
-                }}
-                chartPackages={['corechart', 'controls']}
-                className="responsive-chart"
-              />
+              {filteredData && filteredData.length > 0 ? (
+                <Chart
+                  width={'100%'}
+                  height={'400px'}
+                  chartType="BarChart"
+                  loader={<div>Loading Chart</div>}
+                  data={generateChartData()}
+                  options={{
+                    title: `${selectedParameter} Levels by Station (${selectedDate})`,
+                    chartArea: { width: '50%' },
+                    hAxis: {
+                      title: `Value (${getParameterUnit(selectedParameter)})`,
+                      minValue: 0,
+                    },
+                    vAxis: {
+                      title: 'Station',
+                    },
+                    legend: { position: 'none' },
+                    colors: isMetal ? ['#4CAF50', '#FFC107', '#F44336'] : ['#4285F4'],
+                  }}
+                />
+              ) : (
+                <div className="chart-error">
+                  No data available for selected date/parameter. 
+                  {csvData && (
+                    <div>Total data points: {csvData.length}, Filtered: {filteredData?.length || 0}</div>
+                  )}
+                </div>
+              )}
             </div>
           </section>
           
