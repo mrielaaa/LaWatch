@@ -49,7 +49,7 @@ const UserHeader = (setIsLoggedIn) => {
         return;
       }
 
-      const url = `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/users`;
+      const url = `${process.env.REACT_APP_API_URL || 'https://lawatch-api.onrender.com'}/api/users`;
       console.log('Fetching from URL:', url);
       
       const response = await fetch(url, {
