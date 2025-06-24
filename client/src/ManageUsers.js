@@ -210,7 +210,6 @@ useEffect(() => {
                   <th>Username</th>
                   <th>Email</th>
                   <th>Role</th>
-                  <th>Created</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -230,7 +229,7 @@ useEffect(() => {
                         <option value="admin">Admin</option>
                       </select>
                     </td>
-                    <td>{new Date(user.created_at).toLocaleDateString()}</td>
+                    
                     <td>
                       {confirmDelete === user.user_id ? (
                         <div className="confirm-delete">
