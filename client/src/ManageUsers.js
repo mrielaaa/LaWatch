@@ -213,52 +213,61 @@ useEffect(() => {
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody>
-                {users.map(user => (
-                  <tr key={user.user_id}>
-                    <td>{`${user.first_name} ${user.last_name}`}</td>
-                    <td>{user.username}</td>
-                    <td>{user.email}</td>
-                    <td>
-                      <select 
-                        value={user.role}
-                        onChange={(e) => handleRoleChange(user.user_id, e.target.value)}
-                        className="role-select"
-                      >
-                        <option value="user">User</option>
-                        <option value="admin">Admin</option>
-                      </select>
-                    </td>
-                    
-                    <td>
-                      {confirmDelete === user.user_id ? (
-                        <div className="confirm-delete">
-                          <button 
-                            onClick={() => handleDeleteUser(user.user_id)}
-                            className="confirm-button"
+                <tbody>
+                  {users
+                    .sort((a, b) => {
+                      // First sort by role (admins first)
+                      if (a.role === 'admin' && b.role !== 'admin') return -1;
+                      if (a.role !== 'admin' && b.role === 'admin') return 1;
+                      
+                      // Then sort alphabetically by first name
+                      return a.first_name.localeCompare(b.first_name);
+                    })
+                    .map(user => (
+                      <tr key={user.user_id}>
+                        <td>{`${user.first_name} ${user.last_name}`}</td>
+                        <td>{user.username}</td>
+                        <td>{user.email}</td>
+                        <td>
+                          <select 
+                            value={user.role}
+                            onChange={(e) => handleRoleChange(user.user_id, e.target.value)}
+                            className="role-select"
                           >
-                            Confirm
-                          </button>
-                          <button 
-                            onClick={() => setConfirmDelete(null)}
-                            className="cancel-button"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button 
-                          onClick={() => handleDeleteUser(user.user_id)}
-                          className="delete-button"
-                          title="Delete user"
-                        >
-                          Delete
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                          </select>
+                        </td>
+                        
+                        <td>
+                          {confirmDelete === user.user_id ? (
+                            <div className="confirm-delete">
+                              <button 
+                                onClick={() => handleDeleteUser(user.user_id)}
+                                className="confirm-button"
+                              >
+                                Confirm
+                              </button>
+                              <button 
+                                onClick={() => setConfirmDelete(null)}
+                                className="cancel-button"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button 
+                              onClick={() => handleDeleteUser(user.user_id)}
+                              className="delete-button"
+                              title="Delete user"
+                            >
+                              Delete
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
               </table>
             </div>
           )}
