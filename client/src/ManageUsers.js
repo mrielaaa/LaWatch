@@ -4,7 +4,7 @@ import './ManageUsers.css'; // Reused profile style
 
 const API_URL = process.env.REACT_APP_API_URL || 'https://lawatch-api.onrender.com';
 
-const ManageUsers = (setIsLoggedIn) => {
+const ManageUsers = ({ setIsLoggedIn }) => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
