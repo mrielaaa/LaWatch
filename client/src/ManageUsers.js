@@ -141,6 +141,14 @@ useEffect(() => {
   };
 
 
+  const handleLogout = () => {
+  localStorage.removeItem('user');
+  localStorage.removeItem('token');
+  setIsLoggedIn(false); 
+  navigate('/Login');
+};
+
+
   if (loading && users.length === 0) {
     return (
       <div className="profile-content">
@@ -171,12 +179,7 @@ useEffect(() => {
             <Link to="/reports">View Reports</Link>
             <button
               className="logout-btn"
-              onClick={() => {
-                localStorage.removeItem('user');
-                localStorage.removeItem('token');
-                setIsLoggedIn(false);
-                navigate('/Login');
-              }}
+              onClick={handleLogout}
             >
               Log Out
             </button>
