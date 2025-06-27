@@ -219,16 +219,17 @@ useEffect(() => {
                 <tbody>
                   {users
                     .sort((a, b) => {
-                      // First sort by role (admins first)
                       if (a.role === 'admin' && b.role !== 'admin') return -1;
                       if (a.role !== 'admin' && b.role === 'admin') return 1;
                       
-                      // Then sort alphabetically by first name
+                      const lastNameCompare = a.last_name.localeCompare(b.last_name);
+                      if (lastNameCompare !== 0) return lastNameCompare;
+                
                       return a.first_name.localeCompare(b.first_name);
                     })
                     .map(user => (
                       <tr key={user.user_id}>
-                        <td>{`${user.first_name} ${user.last_name}`}</td>
+                        <td>{`${user.last_name}, ${user.first_name}`}</td>
                         <td>{user.username}</td>
                         <td>{user.email}</td>
                         <td>
