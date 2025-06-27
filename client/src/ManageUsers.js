@@ -145,7 +145,7 @@ useEffect(() => {
   localStorage.removeItem('user');
   localStorage.removeItem('token');
   setIsLoggedIn(false); 
-  navigate('/Login');
+  navigate('/login');
 };
 
 
