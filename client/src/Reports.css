@@ -15,13 +15,23 @@
 }
 
 /*Base Styles */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 .report-container {
-  padding: 2rem;
-  max-width: 1200px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
-  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  color: var(--text-color);
-  line-height: 1.6;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.readings-table {
+  width: 100%;
+  min-width: 600px;
+  table-layout: auto;
 }
 
 /*Typography */
@@ -317,6 +327,8 @@ tr:hover {
   border-radius: 8px;
   box-shadow: var(--card-shadow);
   margin: 1.5rem 0;
+  -webkit-overflow-scrolling: touch;
+  overflow-x: auto;
 }
 
 /*Action Plan Styles */
@@ -381,6 +393,17 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     padding: 1rem;
   }
   
+  .chart-container {
+    width: 100%;
+    overflow-x: auto;
+    padding: 1rem 0;
+  }
+
+  #chart_div {
+    min-width: 100% !important;
+    width: 100% !important;
+  }
+
   .report-controls {
     flex-direction: column;
     align-items: stretch;
