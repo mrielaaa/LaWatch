@@ -2,6 +2,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import DateSelector from './DateSelector'; 
 import ContaminationMap from './ContaminationMap';
 import Papa from 'papaparse';
+import zincCSV from './zinc.csv';
+import leadCSV from './lead.csv';
+import ironCSV from './iron.csv';
+import arsenicCSV from './arsenic.csv';
+import chromiumCSV from './chromium.csv';
+import modelWithCalibratedCSV from './model_with_calibrated.csv';
+import untilJuly5CSV from './Until_July_5.csv';
 
 const getYearFromDate = (dateStr) => {
   // Assumes dateStr is in YYYY-MM-DD or similar format
@@ -20,27 +27,58 @@ const Map = () => {
   });
   const [isLoading, setIsLoading] = useState(true);
   const [selectedYear, setSelectedYear] = useState('2025');
+  const [satelliteEnabled, setSatelliteEnabled] = useState(false);
 
   // Load available dates and set initial year
   useEffect(() => {
     const dates = new Set();
-    fetch('/contamination_prediction.csv')
-      .then(r => r.text())
-      .then(text => {
+
+    const parseCSV = async (file, dateField = 'date') => {
+      const response = await fetch(file);
+      const text = await response.text();
+      return new Promise((resolve, reject) => {
         Papa.parse(text, {
           header: true,
-          step: (result) => result.data.date && dates.add(result.data.date),
-          complete: () => {
-            const sortedDates = Array.from(dates).sort();
-            setAvailableDates(sortedDates);
-            // Set initial year based on most recent date
-            if (sortedDates.length) {
-              setSelectedYear(getYearFromDate(sortedDates[sortedDates.length - 1]));
+          skipEmptyLines: true,
+          dynamicTyping: true,
+          complete: (results) => {
+            // For metals, each row is a date, columns are stations
+            if (['zinc.csv', 'lead.csv', 'iron.csv', 'arsenic.csv', 'chromium.csv'].some(f => file.includes(f))) {
+              results.data.forEach(row => {
+                if (row.date) dates.add(row.date);
+              });
+            } else {
+              results.data.forEach(row => {
+                if (row[dateField]) dates.add(row[dateField]);
+              });
             }
-            setIsLoading(false);
-          }
+            resolve();
+          },
+          error: (error) => reject(error)
         });
       });
+    };
+
+    const loadAllDates = async () => {
+      await Promise.all([
+        parseCSV('/contamination_prediction.csv'),
+        parseCSV(zincCSV),
+        parseCSV(leadCSV),
+        parseCSV(ironCSV),
+        parseCSV(arsenicCSV),
+        parseCSV(chromiumCSV),
+        parseCSV(modelWithCalibratedCSV),
+        parseCSV(untilJuly5CSV)
+      ]);
+      const sortedDates = Array.from(dates).sort((a, b) => new Date(a) - new Date(b));
+      setAvailableDates(sortedDates);
+      if (sortedDates.length) {
+        setSelectedYear(getYearFromDate(sortedDates[sortedDates.length - 1]));
+      }
+      setIsLoading(false);
+    };
+
+    loadAllDates();
   }, []);
 
   // Load GeoJSON only for selected year
@@ -117,7 +155,7 @@ const Map = () => {
             />
             Agricultural Areas
           </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <label style={{ marginRight: '15px', display: 'inline-flex', alignItems: 'center' }}>
             <input
               type="checkbox"
               checked={activeAreaTypes.industrial}
@@ -130,8 +168,9 @@ const Map = () => {
       </div>
       <ContaminationMap 
         geoJSONData={geoJSONData} 
-        selectedDate={selectedDate}ctedDate={selectedDate}
+        selectedDate={selectedDate}
         activeAreaTypes={activeAreaTypes}
+        satelliteEnabled={satelliteEnabled}
       />
     </div>
   );
