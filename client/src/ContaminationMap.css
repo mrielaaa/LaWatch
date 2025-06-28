@@ -4,10 +4,40 @@ body {
 }
 
 .contamination-popup {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   max-width: 400px;
+  min-width: 220px;
+  max-height: 70vh;
+  overflow-y: auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   color: #333;
   line-height: 1.5;
+  border-radius: 10px;
+  position: relative;
+  z-index: 10001;
+}
+
+/* Responsive: smaller popup on mobile */
+@media (max-width: 768px) {
+  .contamination-popup {
+    max-width: 95vw;
+    min-width: 0;
+    max-height: 60vh;
+    font-size: 14px;
+  }
+}
+
+/* Make sure popup is always on top */
+.leaflet-popup,
+.contamination-popup {
+  z-index: 3000 !important;
+}
+
+/* If you use .leaflet-top.leaflet-right, also lower its z-index */
+.leaflet-top.leaflet-right {
+  z-index: 400;
+  position: absolute;
+  top: 10px;
+  right: 10px;
 }
 
 .contamination-popup h3 {
@@ -142,6 +172,11 @@ body {
   box-shadow: 0 1px 5px rgba(0,0,0,0.4);
   max-height: 80vh;
   overflow-y: auto;
+  z-index: 2000 !important; 
+  position: absolute;
+  top: 200px; 
+  right: 10px;
+  pointer-events: auto;
 }
 
 .control-section {
@@ -179,10 +214,24 @@ body {
   background-image: url('data:image/png;base64,...');
 }
 
+/* Make Leaflet popups responsive and not overflow the viewport */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-content {
+  max-height: none !important;
+  overflow-y: visible !important;
+}
+
 /* Make it responsive */
 @media (max-width: 768px) {
   .custom-layer-control {
-    max-width: 200px;
-    font-size: 12px;
+    position: absolute;
+    right: 10px;
+    top: auto;
+    z-index: 100 !important;
   }
+}
+
+.leaflet-container {
+  z-index: 1000;
+  position: relative;
 }
