@@ -197,7 +197,7 @@ const AboutPage = () => {
               
               <div className="faq-item">
                 <h4>How do I access LaWatch?</h4>
-                <p>LaWatch can be accessed through our website at [website URL]. No special software is required beyond a modern web browser.</p>
+                <p>LaWatch can be accessed through our website at https://lawatchbyaxiombeap.vercel.app/. No special software is required beyond a modern web browser.</p>
               </div>
               
               <div className="faq-item">
@@ -207,7 +207,7 @@ const AboutPage = () => {
               
               <div className="faq-item">
                 <h4>Do I need an account to use LaWatch?</h4>
-                <p>No account is needed to view the public map and contamination data. However, creating an account allows you to save locations and get detailed reports regarding the contamination levels.</p>
+                <p>No account is needed to view the public map and contamination data. However, creating an account allows you to get detailed reports regarding the contamination levels.</p>
               </div>
               
               <div className="faq-item">
@@ -227,7 +227,7 @@ const AboutPage = () => {
               
               <div className="faq-item">
                 <h4>What data sources does LaWatch use?</h4>
-                <p>We combine data from government water  and heavy metal contaminations  from LLDA, satellite imagery from Sentinel 2A, Geographical Information System usinf QGIS and our predictive models to provide comprehensive coverage.</p>
+                <p>We combine data from government water  and heavy metal contaminations  from LLDA, satellite imagery from Sentinel 2A, Geographical Information System using QGIS and our predictive models to provide comprehensive coverage.</p>
               </div>
               
               <div className="faq-item">
