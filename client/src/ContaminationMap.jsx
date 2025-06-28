@@ -1,11 +1,13 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { MapContainer, TileLayer, GeoJSON, CircleMarker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON, CircleMarker, Popup, LayersControl } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import csvFile from './contamination_prediction.csv';
 import './ContaminationMap.css';
+import modelWithCalibratedCSV from './model_with_calibrated.csv';
+import untilJuly5CSV from './Until_July_5.csv';
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -28,7 +30,13 @@ const STATION_COORDINATES = {
 };
 
 //Match your actual CSV columns
-const METAL_KEYS = ['iron', 'chromium_predicted', 'lead_predicted', 'zinc_predicted', 'arsenic_predicted'];
+const METAL_KEYS = [
+  'iron',              
+  'chromium_predicted',
+  'lead_predicted',
+  'zinc_predicted',
+  'arsenic_predicted'
+];
 const WATER_QUALITY_KEYS = ['turbidity_calibrated', 'chla_calibrated', 'tss_calibrated'];
 
 //Water quality standards
@@ -89,14 +97,18 @@ const metalStandards = {
   }
 };
 
-const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {} }) => {
+const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}, satelliteEnabled = false }) => {
   const [activeLayers, setActiveLayers] = useState({
     metals: METAL_KEYS.reduce((acc, metal) => ({ ...acc, [metal]: false }), {}),
     waterQuality: WATER_QUALITY_KEYS.reduce((acc, param) => ({ ...acc, [param]: false }), {})
   });
 
   const [csvData, setCsvData] = useState([]);
+  const [extraCsvData, setExtraCsvData] = useState({
+    modelWithCalibrated: []
+  });
   const [isLoadingData, setIsLoadingData] = useState(false);
+  const [baseLayer, setBaseLayer] = useState('streets');
 
   //Load and parse CSV data
   useEffect(() => {
@@ -118,6 +130,40 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
     };
 
     fetchData();
+  }, []);
+
+  //Load and parse extra CSV files
+  useEffect(() => {
+    const fetchExtraCSVs = async () => {
+      const parseCSV = async (file) => {
+        const response = await fetch(file);
+        const text = await response.text();
+        return new Promise((resolve, reject) => {
+          Papa.parse(text, {
+            header: true,
+            skipEmptyLines: true,
+            dynamicTyping: true,
+            complete: (results) => resolve(results.data),
+            error: (error) => reject(error)
+          });
+        });
+      };
+
+      try {
+        const [
+          modelWithCalibrated
+        ] = await Promise.all([
+          parseCSV(modelWithCalibratedCSV)
+        ]);
+        setExtraCsvData({
+          modelWithCalibrated
+        });
+      } catch (e) {
+        console.error('Error loading extra CSVs:', e);
+      }
+    };
+
+    fetchExtraCSVs();
   }, []);
 
   //Determine contamination level and color
@@ -225,11 +271,10 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
       .filter(row => {
         if (!selectedDate) return true;
         try {
-          const rowDate = dayjs(row.date, 'M/D/YYYY');
-          const selDate = dayjs(selectedDate);
-          return rowDate.isValid() && selDate.isValid() && rowDate.isSame(selDate, 'day');
+          const rowDate = dayjs(row.date, ['YYYY-MM-DD', 'M/D/YYYY'], true).format('YYYY-MM-DD');
+          const selDate = dayjs(selectedDate, ['YYYY-MM-DD', 'M/D/YYYY'], true).format('YYYY-MM-DD');
+          return rowDate === selDate;
         } catch (e) {
-          console.error('Date error:', e);
           return false;
         }
       })
@@ -256,20 +301,83 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
       .filter(row => row.coordinates);
   }, [csvData, selectedDate]);
 
-  //Calculate max values for intensity scaling
+  //Merged extra stations data
+  const mergedExtraStations = useMemo(() => {
+    // Helper to map station names to coordinates
+    const getCoords = (station) => {
+      // Try to match with your STATION_COORDINATES keys
+      const mapping = {
+        'Central_West_Bay': 'Central West Bay',
+        'East_Bay': 'East Bay',
+        'Central_Bay': 'Central Bay',
+        'Northern_West_Bay': 'Northern West Bay',
+        'South_Bay': 'South Bay',
+        'West_Bay_San_Pedro': 'San Pedro (West Bay)',
+        'West_Bay_Sta_Rosa': 'Sta. Rosa (West Bay)',
+        'Central_Bay_Sanctuary': 'Fish Sanctuary (Central Bay)',
+        'East_Bay_Pagsanjan': 'Pagsanjan (East Bay)'
+      };
+      return STATION_COORDINATES[mapping[station]] || null;
+    };
+
+    const metals = ['zinc', 'lead', 'iron', 'arsenic', 'chromium'].flatMap(metal => {
+      return (extraCsvData[metal] || []).flatMap(row => {
+        return Object.keys(row)
+          .filter(station => station !== 'date')
+          .map(station => ({
+            stationName: station,
+            coordinates: getCoords(station),
+            date: row.date,
+            [metal]: Number(row[station]) || 0
+          }));
+      });
+    });
+
+    const waterQuality = (extraCsvData.modelWithCalibrated || []).map(row => ({
+      ...row,
+      stationName: row.station,
+      coordinates: getCoords(row.station),
+      date: row.date,
+      turbidity_calibrated: Number(row.turbidity_calibrated) || 0,
+      chla_calibrated: Number(row.chla_calibrated) || 0,
+      tss_calibrated: Number(row.tss_calibrated) || 0
+    }));
+
+    const prediction = (extraCsvData.untilJuly5 || []).map(row => ({
+      ...row,
+      stationName: row.station,
+      coordinates: getCoords(row.station),
+      date: row.date
+    }));
+
+    return [
+      ...metals,
+      ...waterQuality,
+      ...prediction
+    ].filter(row => row.coordinates);
+  }, [extraCsvData]);
+
   const maxValues = useMemo(() => {
-    const metalsMax = METAL_KEYS.reduce((acc, key) => {
-      acc[key] = Math.max(...csvData.map(row => Number(row[key]) || 0));
-      return acc;
-    }, {});
+    const allRows = [...filteredStations, ...mergedExtraStations];
+    const metals = {};
+    const waterQuality = {};
 
-    const waterQualityMax = WATER_QUALITY_KEYS.reduce((acc, key) => {
-      acc[key] = Math.max(...csvData.map(row => Number(row[key]) || 0));
-      return acc;
-    }, {});
+    METAL_KEYS.forEach(metal => {
+      metals[metal] = Math.max(
+        ...allRows.map(row => Number(row[metal]) || 0),
+        1 
+      );
+    });
 
-    return { metals: metalsMax, waterQuality: waterQualityMax };
-  }, [csvData]);
+    WATER_QUALITY_KEYS.forEach(param => {
+      waterQuality[param] = Math.max(
+        ...allRows.map(row => Number(row[param]) || 0),
+        1
+      );
+    });
+
+    return { metals, waterQuality };
+  }, [filteredStations, mergedExtraStations]);
 
   //Highlight style for hover
   const highlightStyle = {
@@ -382,145 +490,210 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
     })));
   }, [filteredZones]);
 
+  useEffect(() => {
+    if (selectedDate) {
+      const selDate = dayjs(selectedDate, 'M/D/YYYY').format('YYYY-MM-DD');
+      const matches = mergedExtraStations.filter(row => dayjs(row.date, 'M/D/YYYY').format('YYYY-MM-DD') === selDate);
+      console.log('Matching mergedExtraStations:', matches);
+    }
+  }, [selectedDate, mergedExtraStations]);
+
   return (
-    <div style={{ height: '100vh', width: '100%', backgroundColor: 'white' }}>
-      <MapContainer center={[14.385799, 121.280192]} zoom={11} style={{ height: '100%', width: '100%' }}>
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        />
-
-        {filteredZones.map((geoJSON, index) => (
-          <GeoJSON
-            key={`zone-${geoJSON.areaType}-${geoJSON.name || index}`}
-            data={geoJSON}
-            style={() => ({
-              fillColor: geoJSON.areaType === 'agricultural' ? '#a3e635' : '#60a5fa',
-              fillOpacity: 0.25,
-              weight: 2,
-              color: geoJSON.areaType === 'agricultural' ? '#65a30d' : '#2563eb',
-              dashArray: '3',
-            })}
-            onEachFeature={(feature, layer) => {
-              const name = feature.properties?.name || '';
-              const areaType = geoJSON.areaType === 'agricultural' ? 'Agricultural Area' : 'Industrial Area';
-              layer.bindTooltip(
-                `<strong>${name}</strong><br/>${areaType}`,
-                { sticky: true }
-              );
-              layer.on({
-                mouseover: (e) => {
-                  e.target.setStyle({
-                    weight: 4,
-                    color: '#2563eb',
-                    fillOpacity: 0.45,
-                    dashArray: '',
-                  });
-                  e.target.openTooltip();
-                },
-                mouseout: (e) => {
-                  e.target.setStyle({
-                    fillColor: geoJSON.areaType === 'agricultural' ? '#a3e635' : '#60a5fa',
-                    fillOpacity: 0.25,
-                    weight: 2,
-                    color: geoJSON.areaType === 'agricultural' ? '#65a30d' : '#2563eb',
-                    dashArray: '3',
-                  });
-                  e.target.closeTooltip();
-                },
-              });
-            }}
-            pointToLayer={() => null}
-          />
-        ))}
-
-        {selectedDate && hasActiveLayers() && filteredStations.map((row, idx) => (
-          <React.Fragment key={idx}>
-            {METAL_KEYS.filter(metal => activeLayers.metals[metal]).map(metal => (
-              <CircleMarker
-                key={`metal-${metal}-${idx}`}
-                center={row.coordinates}
-                {...getMetalStyle(row, metal)}
-              >
-                <Popup>{createStationPopup(row)}</Popup>
-              </CircleMarker>
-            ))}
-            
-            {WATER_QUALITY_KEYS.filter(param => activeLayers.waterQuality[param]).map(param => (
-              <CircleMarker
-                key={`wq-${param}-${idx}`}
-                center={row.coordinates}
-                {...getWaterQualityStyle(row, param)}
-              >
-                <Popup>{createStationPopup(row)}</Popup>
-              </CircleMarker>
-            ))}
-          </React.Fragment>
-        ))}
-
-        <div className="leaflet-top leaflet-right">
-          <div className="leaflet-control" style={{ 
-            backgroundColor: 'white', 
-            padding: '10px',
-            boxShadow: '0 1px 5px rgba(0,0,0,0.4)'
-          }}>
-            <div className="control-section">
-              <h4>Heavy Metals</h4>
-              {METAL_KEYS.map(metal => {
-                const metalName = metal.replace('_predicted', '');
-                const standards = metalStandards[metalName.charAt(0).toUpperCase() + metalName.slice(1)];
-                const sampleValue = standards?.moderate || 1;
-                const { color } = getContaminationLevel(metal, sampleValue);
-                
-                return (
-                  <div key={metal} className="layer-toggle">
-                    <input
-                      type="checkbox"
-                      checked={!!activeLayers.metals[metal]}
-                      onChange={() => setActiveLayers(prev => ({
-                        ...prev,
-                        metals: { ...prev.metals, [metal]: !prev.metals[metal] }
-                      }))}
-                      style={{ accentColor: color }}
-                    />
-                    <label style={{ color, marginLeft: '5px' }}>
-                      {metalName.toUpperCase()}
-                    </label>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="control-section">
-              <h4>Water Quality</h4>
-              {WATER_QUALITY_KEYS.map(param => {
-                const paramName = param.replace('_calibrated', '');
-                const standards = metalStandards[paramName.charAt(0).toUpperCase() + paramName.slice(1)];
-                const sampleValue = 1; 
-                const { color } = getContaminationLevel(param, sampleValue);
-                
-                return (
-                  <div key={param} className="layer-toggle">
-                    <input
-                      type="checkbox"
-                      checked={!!activeLayers.waterQuality[param]}
-                      onChange={() => setActiveLayers(prev => ({
-                        ...prev,
-                        waterQuality: { ...prev.waterQuality, [param]: !prev.waterQuality[param] }
-                      }))}
-                      style={{ accentColor: color }}
-                    />
-                    <label style={{ color, marginLeft: '5px' }}>
-                      {paramName.toUpperCase()}
-                    </label>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+    <>
+      <div className="custom-layer-control">
+        <div className="control-section">
+          <h4>Heavy Metals</h4>
+          {
+            [
+              { label: 'IRON', keys: ['iron', 'iron_predicted'] },
+              { label: 'CHROMIUM', keys: ['chromium_predicted'] },
+              { label: 'LEAD', keys: ['lead_predicted'] },
+              { label: 'ZINC', keys: ['zinc_predicted'] },
+              { label: 'ARSENIC', keys: ['arsenic_predicted'] }
+            ].map(({ label, keys }) => (
+              <div key={label} className="layer-toggle">
+                <input
+                  type="checkbox"
+                  checked={keys.some(k => activeLayers.metals[k])}
+                  onChange={() => setActiveLayers(prev => ({
+                    ...prev,
+                    metals: {
+                      ...prev.metals,
+                      ...Object.fromEntries(keys.map(k => [k, !keys.some(kk => prev.metals[kk])]))
+                    }
+                  }))}
+                  style={{ accentColor: getContaminationLevel(keys[0], 1).color }}
+                />
+                <label style={{ color: '#222', marginLeft: '5px'}}>
+                  {label}
+                </label>
+              </div>
+            ))
+          }
         </div>
-      </MapContainer>
-    </div>
+
+        <div className="control-section">
+          <h4>Water Quality</h4>
+          {WATER_QUALITY_KEYS.map(param => {
+            const paramName = param.replace('_calibrated', '');
+            const standards = metalStandards[paramName.charAt(0).toUpperCase() + paramName.slice(1)];
+            const sampleValue = 1; 
+            const { color } = getContaminationLevel(param, sampleValue);
+            
+            return (
+              <div key={param} className="layer-toggle">
+                <input
+                  type="checkbox"
+                  checked={!!activeLayers.waterQuality[param]}
+                  onChange={() => setActiveLayers(prev => ({
+                    ...prev,
+                    waterQuality: { ...prev.waterQuality, [param]: !prev.waterQuality[param] }
+                  }))}
+                  style={{ accentColor: color }}
+                />
+                <label style={{ color, marginLeft: '5px' }}>
+                  {paramName.toUpperCase()}
+                </label>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div style={{ height: '100vh', width: '100%', backgroundColor: 'white' }}>
+        <MapContainer center={[14.385799, 121.280192]} zoom={11} style={{ height: '100%', width: '100%' }}>
+          {satelliteEnabled ? (
+    <TileLayer
+      url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      attribution='Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+      maxZoom={20}
+    />
+  ) : (
+    <TileLayer
+      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      maxZoom={19}
+    />
+  )}
+          <LayersControl position="topright">
+            <LayersControl.BaseLayer checked name="Topography">
+              <TileLayer
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              />
+            </LayersControl.BaseLayer>
+            <LayersControl.BaseLayer name="Satellite">
+              <TileLayer
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                attribution='Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+              />
+            </LayersControl.BaseLayer>
+          </LayersControl>
+
+          {filteredZones.map((geoJSON, index) => (
+            <GeoJSON
+              key={`zone-${geoJSON.areaType}-${geoJSON.name || index}`}
+              data={geoJSON}
+              style={() => ({
+                fillColor: geoJSON.areaType === 'agricultural' ? '#a3e635' : '#60a5fa',
+                fillOpacity: 0.25,
+                weight: 2,
+                color: geoJSON.areaType === 'agricultural' ? '#65a30d' : '#2563eb',
+                dashArray: '3',
+              })}
+              onEachFeature={(feature, layer) => {
+                const name = feature.properties?.name || '';
+                const areaType = geoJSON.areaType === 'agricultural' ? 'Agricultural Area' : 'Industrial Area';
+                layer.bindTooltip(
+                  `<strong>${name}</strong><br/>${areaType}`,
+                  { sticky: true }
+                );
+                layer.on({
+                  mouseover: (e) => {
+                    e.target.setStyle({
+                      weight: 4,
+                      color: '#2563eb',
+                      fillOpacity: 0.45,
+                      dashArray: '',
+                    });
+                    e.target.openTooltip();
+                  },
+                  mouseout: (e) => {
+                    e.target.setStyle({
+                      fillColor: geoJSON.areaType === 'agricultural' ? '#a3e635' : '#60a5fa',
+                      fillOpacity: 0.25,
+                      weight: 2,
+                      color: geoJSON.areaType === 'agricultural' ? '#65a30d' : '#2563eb',
+                      dashArray: '3',
+                    });
+                    e.target.closeTooltip();
+                  },
+                });
+              }}
+              pointToLayer={() => null}
+            />
+          ))}
+
+          {selectedDate && hasActiveLayers() && filteredStations.map((row, idx) => (
+            <React.Fragment key={idx}>
+              {METAL_KEYS.filter(metal => activeLayers.metals[metal]).map(metal => (
+                <CircleMarker
+                  key={`metal-${metal}-${idx}`}
+                  center={row.coordinates}
+                  {...getMetalStyle(row, metal)}
+                >
+                  <Popup>{createStationPopup(row)}</Popup>
+                </CircleMarker>
+              ))}
+              
+              {WATER_QUALITY_KEYS.filter(param => activeLayers.waterQuality[param]).map(param => (
+                <CircleMarker
+                  key={`wq-${param}-${idx}`}
+                  center={row.coordinates}
+                  {...getWaterQualityStyle(row, param)}
+                >
+                  <Popup>{createStationPopup(row)}</Popup>
+                </CircleMarker>
+              ))}
+            </React.Fragment>
+          ))}
+
+          {selectedDate && hasActiveLayers() && mergedExtraStations
+            .filter(row => {
+              if (!selectedDate) return true;
+              try {
+                const rowDate = dayjs(row.date, ['YYYY-MM-DD', 'M/D/YYYY'], true).format('YYYY-MM-DD');
+                const selDate = dayjs(selectedDate, ['YYYY-MM-DD', 'M/D/YYYY'], true).format('YYYY-MM-DD');
+                return rowDate === selDate;
+              } catch (e) {
+                return false;
+              }
+            })
+            .map((row, idx) => (
+              <React.Fragment key={`extra-${idx}`}>
+                {METAL_KEYS.filter(metal => activeLayers.metals[metal] && row[metal] !== undefined).map(metal => (
+                  <CircleMarker
+                    key={`extra-metal-${metal}-${idx}`}
+                    center={row.coordinates}
+                    {...getMetalStyle(row, metal)}
+                  >
+                    <Popup>{createStationPopup(row)}</Popup>
+                  </CircleMarker>
+                ))}
+                {WATER_QUALITY_KEYS.filter(param => activeLayers.waterQuality[param] && row[param] !== undefined).map(param => (
+                  <CircleMarker
+                    key={`extra-wq-${param}-${idx}`}
+                    center={row.coordinates}
+                    {...getWaterQualityStyle(row, param)}
+                  >
+                    <Popup>{createStationPopup(row)}</Popup>
+                  </CircleMarker>
+                ))}
+              </React.Fragment>
+            ))}
+        </MapContainer>
+      </div>
+    </>
   );
 };
 
