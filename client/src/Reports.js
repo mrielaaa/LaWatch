@@ -1045,7 +1045,7 @@ const Reports = () => {
           <div className="comparison-cards">
             {Object.entries(comparisons).map(([period, comparisonData]) => (
               <div key={period} className="comparison-card">
-                <h3>{period} ago ({comparisonData.date})</h3>
+                <h3>A {period} ago ({comparisonData.date})</h3>
                 <div className="comparison-values">
                   <div>
                     <span>Previous Value: </span>
@@ -1053,9 +1053,14 @@ const Reports = () => {
                   </div>
                   <div className={comparisonData.isIncrease ? 'increase' : 'decrease'}>
                     <span>Change: </span>
-                    <strong>
-                      {comparisonData.difference.toFixed(6)} {getParameterUnit(selectedParameter)} (
-                      {Math.abs(comparisonData.percentageChange).toFixed(1)}% {comparisonData.isIncrease ? '↑' : '↓'})
+                    <strong className={comparisonData.difference === 0 ? "no-change" : ""}>
+                      {comparisonData.difference === 0 ? (
+                        "0% (No change)"
+                      ) : (
+                        `${comparisonData.difference.toFixed(6)} ${getParameterUnit(selectedParameter)} (
+                         ${Math.abs(comparisonData.percentageChange).toFixed(1)}% 
+                         ${comparisonData.isIncrease ? '↑' : '↓'})`
+                      )}
                     </strong>
                   </div>
                 </div>
