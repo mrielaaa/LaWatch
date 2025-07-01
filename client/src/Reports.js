@@ -330,52 +330,6 @@ const getParameterValue = (item, parameter) => {
   return parseFloat(predictedValue || calibratedValue || satValue || 0);
 };
 
-// Helper function added by M
-const getPreviousPeriods = (dateString) => {
-  const date = new Date(dateString);
-  
-  // Previous week (7 days ago)
-  const prevWeek = new Date(date);
-  prevWeek.setDate(date.getDate() - 7);
-  
-  // Previous month (30 days ago)
-  const prevMonth = new Date(date);
-  prevMonth.setDate(date.getDate() - 30);
-  
-  // Previous quarter (90 days ago)
-  const prevQuarter = new Date(date);
-  prevQuarter.setDate(date.getDate() - 90);
-  
-  // Previous year (365 days ago)
-  const prevYear = new Date(date);
-  prevYear.setDate(date.getDate() - 365);
-  
-  return {
-    week: prevWeek.toISOString().split('T')[0],
-    month: prevMonth.toISOString().split('T')[0],
-    quarter: prevQuarter.toISOString().split('T')[0],
-    year: prevYear.toISOString().split('T')[0]
-  };
-};
-
-const findNearestDate = (targetDate, availableDates) => {
-  if (!availableDates.length) return null;
-  
-  const target = new Date(targetDate).getTime();
-  let nearestDate = availableDates[0];
-  let smallestDiff = Math.abs(new Date(availableDates[0]).getTime() - target);
-  
-  for (const date of availableDates) {
-    const diff = Math.abs(new Date(date).getTime() - target);
-    if (diff < smallestDiff) {
-      smallestDiff = diff;
-      nearestDate = date;
-    }
-  }
-  
-  return nearestDate;
-};
-
 // Helper function to get contamination level
 const getLevel = (metal, concentration) => {
   if (concentration === undefined || concentration === null) return 'Unknown';
@@ -1016,6 +970,94 @@ const Reports = () => {
   const [selectedDate, setSelectedDate] = useState(null); 
   const [availableDates, setAvailableDates] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Helper function added by M
+  const getPreviousPeriods = (dateString) => {
+    const date = new Date(dateString);
+    
+    // Previous week (7 days ago)
+    const prevWeek = new Date(date);
+    prevWeek.setDate(date.getDate() - 7);
+    
+    // Previous month (30 days ago)
+    const prevMonth = new Date(date);
+    prevMonth.setDate(date.getDate() - 30);
+    
+    // Previous quarter (90 days ago)
+    const prevQuarter = new Date(date);
+    prevQuarter.setDate(date.getDate() - 90);
+    
+    // Previous year (365 days ago)
+    const prevYear = new Date(date);
+    prevYear.setDate(date.getDate() - 365);
+    
+    return {
+      week: prevWeek.toISOString().split('T')[0],
+      month: prevMonth.toISOString().split('T')[0],
+      quarter: prevQuarter.toISOString().split('T')[0],
+      year: prevYear.toISOString().split('T')[0]
+    };
+  };
+  
+  const findNearestDate = (targetDate, availableDates) => {
+    if (!availableDates.length) return null;
+    
+    const target = new Date(targetDate).getTime();
+    let nearestDate = availableDates[0];
+    let smallestDiff = Math.abs(new Date(availableDates[0]).getTime() - target);
+    
+    for (const date of availableDates) {
+      const diff = Math.abs(new Date(date).getTime() - target);
+      if (diff < smallestDiff) {
+        smallestDiff = diff;
+        nearestDate = date;
+      }
+    }
+    
+    return nearestDate;
+  };
+
+  const calculateComparisonData = () => {
+    if (!csvData || !selectedDate) return null;
+    
+    const periods = getPreviousPeriods(selectedDate);
+    const comparisons = {};
+    
+    // For each period, find the nearest available date and calculate differences
+    Object.entries(periods).forEach(([period, date]) => {
+      const nearestDate = findNearestDate(date, availableDates);
+      if (!nearestDate) return;
+      
+      const currentData = csvData.filter(row => row.date === selectedDate);
+      const previousData = csvData.filter(row => row.date === nearestDate);
+      
+      if (!currentData.length || !previousData.length) return;
+      
+      // Calculate average for current and previous period
+      const currentAvg = currentData.reduce((sum, row) => {
+        return sum + getParameterValue(row, selectedParameter);
+      }, 0) / currentData.length;
+      
+      const previousAvg = previousData.reduce((sum, row) => {
+        return sum + getParameterValue(row, selectedParameter);
+      }, 0) / previousData.length;
+      
+      const difference = currentAvg - previousAvg;
+      const percentageChange = previousAvg !== 0 ? 
+        (difference / previousAvg) * 100 : 0;
+      
+      comparisons[period] = {
+        date: nearestDate,
+        currentAvg,
+        previousAvg,
+        difference,
+        percentageChange,
+        isIncrease: difference > 0
+      };
+    });
+    
+    return comparisons;
+  };
   
   useEffect(() => {
   const loadData = async () => {
@@ -1073,48 +1115,6 @@ const Reports = () => {
 
   loadData();
 }, []);
-
-  const calculateComparisonData = () => {
-    if (!csvData || !selectedDate) return null;
-    
-    const periods = getPreviousPeriods(selectedDate);
-    const comparisons = {};
-    
-    // For each period, find the nearest available date and calculate differences
-    Object.entries(periods).forEach(([period, date]) => {
-      const nearestDate = findNearestDate(date, availableDates);
-      if (!nearestDate) return;
-      
-      const currentData = csvData.filter(row => row.date === selectedDate);
-      const previousData = csvData.filter(row => row.date === nearestDate);
-      
-      if (!currentData.length || !previousData.length) return;
-      
-      // Calculate average for current and previous period
-      const currentAvg = currentData.reduce((sum, row) => {
-        return sum + getParameterValue(row, selectedParameter);
-      }, 0) / currentData.length;
-      
-      const previousAvg = previousData.reduce((sum, row) => {
-        return sum + getParameterValue(row, selectedParameter);
-      }, 0) / previousData.length;
-      
-      const difference = currentAvg - previousAvg;
-      const percentageChange = previousAvg !== 0 ? 
-        (difference / previousAvg) * 100 : 0;
-      
-      comparisons[period] = {
-        date: nearestDate,
-        currentAvg,
-        previousAvg,
-        difference,
-        percentageChange,
-        isIncrease: difference > 0
-      };
-    });
-    
-    return comparisons;
-  };
   
   const handleDateChange = (e) => {
   const selected = e.target.value;
