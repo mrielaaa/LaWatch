@@ -331,6 +331,40 @@ const getParameterValue = (item, parameter) => {
   return parseFloat(predictedValue || calibratedValue || satValue || 0);
 };
 
+const getStationComparisonDescription = (data, parameter) => {
+  if (!data || data.length === 0) return "No station data available for comparison.";
+
+  // Calculate average
+  const sum = data.reduce((total, item) => total + getParameterValue(item, parameter), 0);
+  const average = sum / data.length;
+
+  // Find min and max stations
+  let maxStation = data[0];
+  let minStation = data[0];
+  let maxValue = getParameterValue(data[0], parameter);
+  let minValue = getParameterValue(data[0], parameter);
+
+  data.forEach(item => {
+    const value = getParameterValue(item, parameter);
+    if (value > maxValue) {
+      maxValue = value;
+      maxStation = item;
+    }
+    if (value < minValue) {
+      minValue = value;
+      minStation = item;
+    }
+  });
+
+  return (
+    `The average ${parameter} level across all stations is ${average.toFixed(2)} ${getParameterUnit(parameter)}. ` +
+    `The highest value was recorded at ${maxStation.station} ` +
+    `(${maxValue.toFixed(2)} ${getParameterUnit(parameter)}), ` +
+    `while the lowest was at ${minStation.station} ` +
+    `(${minValue.toFixed(2)} ${getParameterUnit(parameter)}).`
+  );
+};
+
 // Helper function to get contamination level
 const getLevel = (metal, concentration) => {
   if (concentration === undefined || concentration === null) return 'Unknown';
@@ -1479,6 +1513,10 @@ const Reports = () => {
               findNearestDate={findNearestDate}
             />
           </div>
+          
+          <p className="comparison-description">
+            {getStationComparisonDescription(filteredData, selectedParameter)}
+          </p>
 
           {renderThresholds()}
           {renderWaterQualityInfo()}
