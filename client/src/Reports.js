@@ -1436,7 +1436,7 @@ const Reports = () => {
           
           <section className="charts-section">
             <h2>2. Comparative Analysis</h2>
-            <h4>Changes Over Stations</h4>
+            <h3>Changes Over Stations</h3>
             
             <div className="chart-container">
               <Chart
