@@ -1031,23 +1031,23 @@ const Reports = () => {
       return (
         <section className="comparison-section">
           <h2>Trend Analysis: {selectedParameter} Changes Over Time</h2>
+          <div>
+            <span>Current {selectedParameter} Value: </span>
+            <strong>{data.currentAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
+          </div>
           <div className="comparison-cards">
             {Object.entries(comparisons).map(([period, data]) => (
               <div key={period} className="comparison-card">
-                <h3>Compared to {period} ago ({data.date})</h3>
+                <h3>A {period} ago ({data.date})</h3>
                 <div className="comparison-values">
                   <div>
-                    <span>Current Average: </span>
-                    <strong>{data.currentAvg.toFixed(2)} {getParameterUnit(selectedParameter)}</strong>
-                  </div>
-                  <div>
-                    <span>Previous Average: </span>
-                    <strong>{data.previousAvg.toFixed(2)} {getParameterUnit(selectedParameter)}</strong>
+                    <span>Previous Value: </span>
+                    <strong>{data.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
                   </div>
                   <div className={data.isIncrease ? 'increase' : 'decrease'}>
                     <span>Change: </span>
                     <strong>
-                      {data.difference.toFixed(2)} {getParameterUnit(selectedParameter)} (
+                      {data.difference.toFixed(6)} {getParameterUnit(selectedParameter)} (
                       {Math.abs(data.percentageChange).toFixed(1)}% {data.isIncrease ? '↑' : '↓'})
                     </strong>
                   </div>
