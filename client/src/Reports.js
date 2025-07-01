@@ -331,13 +331,13 @@ const getParameterValue = (item, parameter) => {
   return parseFloat(predictedValue || calibratedValue || satValue || 0);
 };
 
-const getStationComparisonDescription = (data) => {
-  if (!data || data.length === 0) return "No station data available for comparison.";
+const getStationComparisonDescription = (stationData, selectedParameter, getParameterUnit) => {
+  if (!stationData || stationData.length === 0) return "No station data available for comparison.";
 
-  const maxStation = data.reduce((max, curr) => 
-    (curr.value > max.value ? curr : max), data[0]);
-  const minStation = data.reduce((min, curr) => 
-    (curr.value < min.value ? min : curr), data[0]);
+  const maxStation = stationData.reduce((max, curr) => 
+    (curr.value > max.value ? curr : max), stationData[0]);
+  const minStation = stationData.reduce((min, curr) => 
+    (curr.value < min.value ? min : curr), stationData[0]);
 
   return (
     `The highest ${selectedParameter} value was recorded at ${maxStation.station} ` +
@@ -834,6 +834,9 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calc
   };
 
   const renderComparativeAnalysis = () => (
+    if (!selectedParameter || !selectedDate) return null;
+    const stationData = getStationComparisonData();
+
     <View style={styles.section} wrap={false}>
       <Text style={styles.sectionTitle}>Comparative Analysis</Text>
       <Text style={styles.chartTitle}>
@@ -1456,7 +1459,11 @@ const Reports = () => {
 
             {/* Dynamic description to bar graph */}
             <div className="graph-description">
-              {getStationComparisonDescription(stationData)}
+              {getStationComparisonDescription(
+                stationData, 
+                selectedParameter, 
+                getParameterUnit
+              )}
             </div>
 
             {/* Bar graph */}
