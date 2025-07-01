@@ -97,7 +97,7 @@ const ComparisonSection = ({
 
       {/* Custom Date Comparison Card */}
       <div className="selected-date-comparison-card">
-        <h3>Compare with specific date:</h3>
+        <h3>Compare with a specific date:</h3>
         <input 
           type="date" 
           onChange={(e) => handleCustomDateCompare(e.target.value)}
