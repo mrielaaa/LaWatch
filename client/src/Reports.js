@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Chart } from 'react-google-charts';
 import ComparisonSection from './ComparisonSection';
 import { CSVLink } from 'react-csv';
@@ -329,22 +329,6 @@ const getParameterValue = (item, parameter) => {
   const satValue = item[`${paramLower}_sat`];
   
   return parseFloat(predictedValue || calibratedValue || satValue || 0);
-};
-
-const getStationComparisonDescription = (stationData, selectedParameter, getParameterUnit) => {
-  if (!stationData || stationData.length === 0) return "No station data available for comparison.";
-
-  const maxStation = stationData.reduce((max, curr) => 
-    (curr.value > max.value ? curr : max), stationData[0]);
-  const minStation = stationData.reduce((min, curr) => 
-    (curr.value < min.value ? min : curr), stationData[0]);
-
-  return (
-    `The highest ${selectedParameter} value was recorded at ${maxStation.station} ` +
-    `(${maxStation.value.toFixed(2)} ${getParameterUnit(selectedParameter)}), ` +
-    `while the lowest was at ${minStation.station} ` +
-    `(${minStation.value.toFixed(2)} ${getParameterUnit(selectedParameter)}).`
-  );
 };
 
 // Helper function to get contamination level
@@ -833,10 +817,7 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calc
     );
   };
 
-  const renderComparativeAnalysis = () => {
-    if (!selectedParameter || !selectedDate) return null;
-    const stationData = getStationComparisonData();
-
+  const renderComparativeAnalysis = () => (
     <View style={styles.section} wrap={false}>
       <Text style={styles.sectionTitle}>Comparative Analysis</Text>
       <Text style={styles.chartTitle}>
@@ -884,7 +865,7 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calc
         </View>
       )}
     </View>
-  };
+  );
 
   const renderActionPlans = () => {
     if (!isMetal) return null;
@@ -983,17 +964,6 @@ const Reports = () => {
       year: prevYear.toISOString().split('T')[0]
     };
   };
-
-  const getStationComparisonData = useCallback(() => {
-    if (!csvData || !selectedParameter || !selectedDate) return [];
-    
-    return csvData
-      .filter(row => row.date === selectedDate)
-      .map(row => ({
-        station: row.station,
-        value: getParameterValue(row, selectedParameter)
-      }));
-  }, [csvData, selectedParameter, selectedDate]);
   
   const findNearestDate = (targetDate, availableDates) => {
     if (!availableDates.length) return null;
@@ -1467,17 +1437,7 @@ const Reports = () => {
           <section className="charts-section">
             <h2>2. Comparative Analysis</h2>
             <h3>Changes Over Stations</h3>
-
-            {/* Dynamic description to bar graph */}
-            <div className="graph-description">
-              {getStationComparisonDescription(
-                stationData, 
-                selectedParameter, 
-                getParameterUnit
-              )}
-            </div>
-
-            {/* Bar graph */}
+            
             <div className="chart-container">
               <Chart
                 width={'100%'}
