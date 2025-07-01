@@ -357,11 +357,11 @@ const getStationComparisonDescription = (data, parameter) => {
   });
 
   return (
-    `The average ${parameter} level across all stations is ${average.toFixed(2)} ${getParameterUnit(parameter)}. ` +
+    `The average ${parameter} level across all stations is ${average.toFixed(6)} ${getParameterUnit(parameter)}. ` +
     `The highest value was recorded at ${maxStation.station} ` +
-    `(${maxValue.toFixed(2)} ${getParameterUnit(parameter)}), ` +
+    `(${maxValue.toFixed(6)} ${getParameterUnit(parameter)}), ` +
     `while the lowest was at ${minStation.station} ` +
-    `(${minValue.toFixed(2)} ${getParameterUnit(parameter)}).`
+    `(${minValue.toFixed(6)} ${getParameterUnit(parameter)}).`
   );
 };
 
