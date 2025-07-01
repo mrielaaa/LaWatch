@@ -421,8 +421,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 /* Comparison Section */
 .comparison-section {
-  max-width: 1200px;
-  margin: 0 auto;
+  margin: 2rem 0;
 }
 
 .comparison-cards {
@@ -465,11 +464,4 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .comparison-values strong {
   font-weight: 600;
-}
-
-.trend-chart {
-  background: white;
-  border-radius: 8px;
-  padding: 15px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
