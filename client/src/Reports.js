@@ -1026,7 +1026,43 @@ const Reports = () => {
 
     const renderComparisonData = () => {
       const comparisons = calculateComparisonData();
+      const [customComparisonDate, setCustomComparisonDate] = useState(null);
+
       if (!comparisons) return null;
+
+      // Calculate today's average
+      const currentData = csvData.filter(row => row.date === selectedDate);
+      const todayAvg = currentData.reduce((sum, row) => sum + getParameterValue(row, selectedParameter), 0) / currentData.length;
+    
+      // Handle custom date comparison
+      const handleCustomDateCompare = (date) => {
+        setCustomComparisonDate(date);
+        const nearestDate = findNearestDate(date, availableDates);
+        if (!nearestDate) {
+          setCustomComparisonData(null);
+          return;
+        }
+    
+        const previousData = csvData.filter(row => row.date === nearestDate);
+        if (!previousData.length) {
+          setCustomComparisonData(null);
+          return;
+        }
+    
+        const previousAvg = previousData.reduce((sum, row) => 
+          sum + getParameterValue(row, selectedParameter), 0) / previousData.length;
+        
+        const difference = todayAvg - previousAvg;
+        const percentageChange = previousAvg !== 0 ? (difference / previousAvg) * 100 : 0;
+    
+        setCustomComparisonData({
+          date: nearestDate,
+          previousAvg,
+          difference,
+          percentageChange,
+          isIncrease: difference > 0
+        });
+      };
       
       return (
         <section className="comparison-section">
@@ -1040,8 +1076,39 @@ const Reports = () => {
               {getParameterUnit(selectedParameter)}
             </strong>
           </div>
-      
-          {/* Comparison cards */}
+
+          {/* Custom Date Comparison */}
+          <div className="selected-date-comparison-card">
+            <h3>Compare with specific date:</h3>
+            <input 
+              type="date" 
+              onChange={(e) => handleCustomDateCompare(e.target.value)}
+              max={new Date().toISOString().split('T')[0]} // Can't select future dates
+            />
+            
+            {customComparisonData && (
+              <div className="comparison-values">
+                <div>
+                  <span>Compared with: </span>
+                  <strong>{customComparisonData.date}</strong>
+                </div>
+                <div>
+                  <span>Previous Value: </span>
+                  <strong>{customComparisonData.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
+                </div>
+                <div className={customComparisonData.isIncrease ? 'increase' : 'decrease'}>
+                  <span>Change: </span>
+                  <strong>
+                    {customComparisonData.difference.toFixed(6)} {getParameterUnit(selectedParameter)} (
+                    {Math.abs(customComparisonData.percentageChange).toFixed(1)}% 
+                    {customComparisonData.isIncrease ? '↑' : '↓'})
+                  </strong>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Standard period comparisons */}
           <div className="comparison-cards">
             {Object.entries(comparisons).map(([period, comparisonData]) => (
               <div key={period} className="comparison-card">
