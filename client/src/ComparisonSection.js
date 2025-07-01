@@ -7,7 +7,8 @@ const ComparisonSection = ({
   availableDates,
   getParameterValue,
   getParameterUnit,
-  findNearestDate
+  findNearestDate,
+  getPreviousPeriods 
 }) => {
   const [customComparisonDate, setCustomComparisonDate] = useState(null);
   const [customComparisonData, setCustomComparisonData] = useState(null);
