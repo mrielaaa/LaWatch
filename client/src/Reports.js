@@ -331,6 +331,22 @@ const getParameterValue = (item, parameter) => {
   return parseFloat(predictedValue || calibratedValue || satValue || 0);
 };
 
+const getStationComparisonDescription = (data) => {
+  if (!data || data.length === 0) return "No station data available for comparison.";
+
+  const maxStation = data.reduce((max, curr) => 
+    (curr.value > max.value ? curr : max), data[0]);
+  const minStation = data.reduce((min, curr) => 
+    (curr.value < min.value ? min : curr), data[0]);
+
+  return (
+    `The highest ${selectedParameter} value was recorded at ${maxStation.station} ` +
+    `(${maxStation.value.toFixed(2)} ${getParameterUnit(selectedParameter)}), ` +
+    `while the lowest was at ${minStation.station} ` +
+    `(${minStation.value.toFixed(2)} ${getParameterUnit(selectedParameter)}).`
+  );
+};
+
 // Helper function to get contamination level
 const getLevel = (metal, concentration) => {
   if (concentration === undefined || concentration === null) return 'Unknown';
@@ -1437,7 +1453,13 @@ const Reports = () => {
           <section className="charts-section">
             <h2>2. Comparative Analysis</h2>
             <h3>Changes Over Stations</h3>
-            
+
+            {/* Dynamic description to bar graph */}
+            <div className="graph-description">
+              {getStationComparisonDescription(stationData)}
+            </div>
+
+            {/* Bar graph */}
             <div className="chart-container">
               <Chart
                 width={'100%'}
