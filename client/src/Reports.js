@@ -1396,43 +1396,31 @@ const Reports = () => {
     );
   };
 
- const renderPreviousMeasures = () => {
-  if (!isMetal) return null;
-  
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{previousMeasures.title}</Text>
-      
-      <View style={styles.planCard}>
-        <View>
-          {previousMeasures.steps.map((step, i) => (
-            <Text key={i} style={step.startsWith('   -') ? styles.bulletStep : styles.numberedStep}>
-              {step.startsWith('   -') ? '• ' + step.trim() : step}
-            </Text>
-          ))}
-        </View>
-        
-        <Text style={styles.residentTitle}>Resident Guidance:</Text>
-        <View>
-          {previousMeasures.residentGuidance.map((guidance, i) => (
-            <Text key={`g-${i}`} style={styles.guidanceItem}>
-              • {guidance}
-            </Text>
-          ))}
-        </View>
-        
-        <Text style={styles.residentTitle}>Critical Findings:</Text>
-        <View>
-          {previousMeasures.criticalFindings.map((finding, i) => (
-            <Text key={`f-${i}`} style={styles.guidanceItem}>
-              → {finding}
-            </Text>
-          ))}
-        </View>
-      </View>
-    </View>
-  );
-};
+ const renderPreviousMeasures = () => (
+ <div style={styles.container}>
+    <h2 style={styles.title}>{previousMeasures.title}</h2>
+    
+    {/* Measures List */}
+    <div style={styles.measuresList}>
+      {previousMeasures.steps.map((step, index) => (
+        <p 
+          key={index} 
+          style={step.startsWith('   -') ? styles.bulletPoint : styles.measureTitle}
+        >
+          {step}
+        </p>
+      ))}
+    </div>
+    
+    {/* Resident Guidance */}
+    <h3 style={styles.subheading}>Resident Guidance:</h3>
+    <ul style={styles.guidanceList}>
+      {previousMeasures.residentGuidance.map((item, index) => (
+        <li key={index} style={styles.guidanceItem}>{item}</li>
+      ))}
+    </ul>
+  </div>
+);
 
   const renderActionPlans = () => {
   if (!isMetal) return null;
