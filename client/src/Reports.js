@@ -1026,6 +1026,7 @@ const Reports = () => {
 
     const renderComparisonData = () => {
       const comparisons = calculateComparisonData();
+      const currentAvg = reportData.find(item => item.date === selectedDate)?.value;
       if (!comparisons) return null;
       
       return (
