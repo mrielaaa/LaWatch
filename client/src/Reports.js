@@ -1035,9 +1035,7 @@ return (
     {/* Today's value */}
     <div className="today-value">
       <span>Current {selectedParameter} Value: </span>
-      <strong>
-        {Math.round(currentAvg * 1000) / 1000} {getParameterUnit(selectedParameter)} {/* Rounds to 3 decimal places */}
-      </strong>
+      <strong>{data.currentAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
     </div>
 
     {/* Comparison cards */}
@@ -1048,16 +1046,13 @@ return (
           <div className="comparison-values">
             <div>
               <span>Previous Value: </span>
-              <strong>
-                {Math.round(comparisonData.previousAvg * 1000) / 1000} {getParameterUnit(selectedParameter)}
-              </strong>
+              <strong>{data.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
             </div>
             <div className={comparisonData.isIncrease ? 'increase' : 'decrease'}>
               <span>Change: </span>
               <strong>
-                {Math.round(comparisonData.difference * 1000) / 1000} {getParameterUnit(selectedParameter)} (
-                {Math.abs(Math.round(comparisonData.percentageChange * 10) / 10)}% {/* Rounds to 1 decimal place */}
-                {comparisonData.isIncrease ? '↑' : '↓'})
+                {data.difference.toFixed(6)} {getParameterUnit(selectedParameter)} (
+                {Math.abs(data.percentageChange).toFixed(1)}% {data.isIncrease ? '↑' : '↓'})
               </strong>
             </div>
           </div>
