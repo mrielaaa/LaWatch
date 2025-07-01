@@ -450,7 +450,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .no-change {
-  color: #666;
+  color: #3498db;
   font-style: italic;
 }
 
