@@ -314,6 +314,40 @@ const actionPlans = {
   }
 };
 
+// Action Plan: Previous Measures
+const previousMeasures = [
+  {
+    title: "Illegal Aquaculture Demolition (2020–2023)",
+    action: "LLDA demolished 3,267 hectares of illegal fish pens/cages to reduce localized pollution from aquaculture waste (e.g., feed residues, antibiotics, and metals like Cu and Zn).",
+    result: "Improved water circulation reduced organic load, indirectly lowering HM bioavailability in sediments. However, Pb levels in fish (e.g., Bangus, Tilapia) remain high, indicating legacy contamination persists."
+  },
+  {
+    title: "Stricter Industrial Enforcement (2018–2024)",
+    action: "LLDA issued Notices of Violation (NOVs) and Cease & Desist Orders (CDOs) to industries dumping untreated wastewater (e.g., tanneries, electroplating firms releasing Cr, Cd, and Pb).",
+    result: "A 2024 study noted declining Cd and Zn in western tributaries (e.g., San Cristobal River) post-enforcement, but arsenic (As) from geothermal sources remains elevated (116.2 µg/L)."
+  },
+  {
+    title: "Tributary Cleanups (Mangangate River, 2021–2023)",
+    action: "Targeted removal of solid waste and informal settlements along Mangangate River (classified 'worse than Class D'), a major HM and fecal coliform source.",
+    result: "Post-cleanup, Pb in sediments dropped by ~15% in adjacent lake areas, though seasonal runoff still spikes levels during monsoons."
+  },
+  {
+    title: "Sediment Dredging (Pilot Projects, 2022–2024)",
+    action: "Limited dredging of hotspots (e.g., Diablo Pass) to remove legacy HM-laden sediments.",
+    result: "Pilot data showed ~20% reduction in Cu and Ni in dredged zones, but scalability is limited by cost and displaced contamination risks."
+  },
+  {
+    title: "Watershed Reforestation (National Greening Program, 2011–2024)",
+    action: "Planted 345,191 seedlings to stabilize soils and reduce HM-laden silt entering the lake.",
+    result: "Long-term data shows lower Mn and Fe in inflows from reforested eastern sectors, but western industrial zones still dominate HM loads."
+  }
+];
+
+const keyChallenges = [
+  "Lead (Pb) Persistence: Despite actions, Pb in fish exceeds safety thresholds (NHQ > 1.0), linked to legacy sediments and unchecked runoff.",
+  "Data Gaps: LLDA’s refusal to share full HM trend data (e.g., via FOI denials) obscures long-term efficacy of interventions."
+];
+
 // Helper function to get parameter values
 const getParameterValue = (item, parameter) => {
   const paramLower = parameter.toLowerCase();
@@ -1359,6 +1393,31 @@ const Reports = () => {
     );
   };
 
+  const renderPreviousMeasures = () => (
+    <section className="previous-measures">
+      <h2>5. Previous Measures Resulted in HM Reduction</h2>
+      
+      {previousMeasures.map((measure, index) => (
+        <div key={index} className="measure-card">
+          <h3>{measure.title}</h3>
+          <div className="measure-content">
+            <p><strong>Action:</strong> {measure.action}</p>
+            <p><strong>Result:</strong> {measure.result}</p>
+          </div>
+        </div>
+      ))}
+  
+      <div className="key-challenges">
+        <h3>Key Challenges:</h3>
+        <ul>
+          {keyChallenges.map((challenge, index) => (
+            <li key={index}>{challenge}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+
   const renderActionPlans = () => {
   if (!isMetal) return null;
   
@@ -1551,6 +1610,7 @@ const Reports = () => {
           </table>
           
           {renderActionPlans()}
+          {renderPreviousMeasures()} 
           {renderWaterQualityGuidance()}
           
           <section className="summary-action">
