@@ -633,7 +633,7 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal }) =>
   };
 
   const renderComparisonData = () => {
-    const comparisons = calculateComparisonData();
+    const comparisons = props.calculateComparisonData();
     if (!comparisons) return null;
     
     return (
@@ -1500,6 +1500,7 @@ const Reports = () => {
                 selectedParameter={selectedParameter} 
                 selectedDate={selectedDate}
                 isMetal={isMetal}
+                calculateComparisonData={calculateComparisonData}
               />}
               fileName={`heavy-metal-contamination-report-${selectedParameter}-${selectedDate}.pdf`}
               className="export-btn pdf-btn"
