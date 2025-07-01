@@ -1034,12 +1034,11 @@ const Reports = () => {
           
           {/* Today's value */}
           <div className="today-value">
-            {Object.entries(comparisons).map(([comparisonData]) => (
-              <div key={period}>
-                <span>Current {selectedParameter} Value: </span>
-                <strong>{comparisonData.currentAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
-              </div>
-            ))}
+            <span>Current {selectedParameter} Value: </span>
+            <strong>
+              {comparisons[Object.keys(comparisons)[0]]?.currentAvg.toFixed(6)} 
+              {getParameterUnit(selectedParameter)}
+            </strong>
           </div>
       
           {/* Comparison cards */}
