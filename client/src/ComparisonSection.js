@@ -107,7 +107,7 @@ const ComparisonSection = ({
         {customComparisonData && (
           <div className="comparison-values">
             <div>
-              <span>Average on {customComparisonData.date}: </span>
+              <span>Average Value on {customComparisonData.date}: </span>
               <strong>{customComparisonData.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
             </div>
             <div className={customComparisonData.isIncrease ? 'increase' : 'decrease'}>
@@ -129,7 +129,7 @@ const ComparisonSection = ({
             <h3>A {period} ago ({comparisonData.date})</h3>
             <div className="comparison-values">
               <div>
-                <span>Previous Average: </span>
+                <span>Previously: </span>
                 <strong>{comparisonData.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
               </div>
 
