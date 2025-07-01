@@ -1039,21 +1039,6 @@ const Reports = () => {
 
   loadData();
 }, []);
-
-    return (
-    <div className="reports-container">      
-      <ComparisonSection 
-        csvData={csvData}
-        selectedDate={selectedDate}
-        selectedParameter={selectedParameter}
-        availableDates={availableDates}
-        getParameterValue={getParameterValue}
-        getParameterUnit={getParameterUnit}
-        getPreviousPeriods={getPreviousPeriods} 
-        findNearestDate={findNearestDate}
-      />
-    </div>
-  );
   
   const handleDateChange = (e) => {
   const selected = e.target.value;
@@ -1481,6 +1466,18 @@ const Reports = () => {
               />
             </div>
           </section>
+          <div className="reports-container">      
+            <ComparisonSection 
+              csvData={csvData}
+              selectedDate={selectedDate}
+              selectedParameter={selectedParameter}
+              availableDates={availableDates}
+              getParameterValue={getParameterValue}
+              getParameterUnit={getParameterUnit}
+              getPreviousPeriods={getPreviousPeriods} 
+              findNearestDate={findNearestDate}
+            />
+          </div>
 
           {renderThresholds()}
           {renderWaterQualityInfo()}
