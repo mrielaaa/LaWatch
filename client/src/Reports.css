@@ -418,3 +418,45 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     min-width: 100%;
   }
 }
+
+/* Comparison Section */
+.comparison-section {
+  margin: 2rem 0;
+}
+
+.comparison-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.comparison-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: var(--card-shadow);
+}
+
+.comparison-card h3 {
+  margin-top: 0;
+  font-size: 1.1rem;
+  color: var(--text-light);
+}
+
+.comparison-values div {
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.increase {
+  color: var(--danger-color);
+}
+
+.decrease {
+  color: var(--success-color);
+}
+
+.comparison-values strong {
+  font-weight: 600;
+}
