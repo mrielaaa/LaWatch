@@ -353,6 +353,39 @@ tr:hover {
   margin-bottom: 8px; 
 }
 
+/*Previous Measures*/
+.previous-measures {
+  margin: 30px 0;
+}
+
+.measure-card {
+  background: var(--card-bg); /* Use your existing variable */
+  border-left: 4px solid #4285F4;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+
+.measure-content {
+  font-size: 10px; /* Matches action-steps */
+  line-height: 1.5;
+  color: var(--text-light);
+}
+
+.measure-content p {
+  margin: 0.3rem 0 !important; /* Exact match */
+}
+
+.key-challenges {
+  font-size: 14px; /* Matches resident-guidance */
+  line-height: 1.6;
+  padding-left: 20px;
+}
+
+.key-challenges li {
+  margin-bottom: 8px; /* Exact match */
+}
+
 .date-picker-input {
     padding: 8px;
     border: 1px solid #ccc;
