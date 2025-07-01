@@ -983,6 +983,17 @@ const Reports = () => {
       year: prevYear.toISOString().split('T')[0]
     };
   };
+
+  const getStationComparisonData = () => {
+    if (!csvData || !selectedParameter || !selectedDate) return [];
+    
+    return csvData
+      .filter(row => row.date === selectedDate)
+      .map(row => ({
+        station: row.station,
+        value: getParameterValue(row, selectedParameter)
+      }));
+  };
   
   const findNearestDate = (targetDate, availableDates) => {
     if (!availableDates.length) return null;
