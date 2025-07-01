@@ -357,11 +357,11 @@ const getStationComparisonDescription = (data, parameter) => {
   });
 
   return (
-    `The average ${parameter} level across all stations is ${average.toFixed(6)} ${getParameterUnit(parameter)}. ` +
+    `The average ${parameter} level across all stations is ${average.toFixed(3)} ${getParameterUnit(parameter)}. ` +
     `The highest value was recorded at ${maxStation.station} ` +
-    `(${maxValue.toFixed(6)} ${getParameterUnit(parameter)}), ` +
+    `(${maxValue.toFixed(3)} ${getParameterUnit(parameter)}), ` +
     `while the lowest was at ${minStation.station} ` +
-    `(${minValue.toFixed(6)} ${getParameterUnit(parameter)}).`
+    `(${minValue.toFixed(3)} ${getParameterUnit(parameter)}).`
   );
 };
 
@@ -876,7 +876,7 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calc
               ]}/>
             </View>
             <Text style={styles.chartValue}>
-              {value.toFixed(2)} {selectedParameter === 'Chla' ? 'ng/mL' : getParameterUnit(selectedParameter)}
+              {value.toFixed(3)} {selectedParameter === 'Chla' ? 'ng/mL' : getParameterUnit(selectedParameter)}
             </Text>
           </View>
         );
@@ -1116,7 +1116,7 @@ const Reports = () => {
         item.station, 
         value, 
         color, 
-        `${value.toFixed(2)} ${isMetal ? metalStandards[selectedParameter]?.unit || '' : ''}`
+        `${value.toFixed(3)} ${isMetal ? metalStandards[selectedParameter]?.unit || '' : ''}`
       ]);
     });
     
@@ -1154,7 +1154,7 @@ const Reports = () => {
       return [
         item.station,
         item.location || 'Unknown',
-        `${value.toFixed(2)} ${isMetal ? metalStandards[selectedParameter]?.unit || '' : ''}`,
+        `${value.toFixed(3)} ${isMetal ? metalStandards[selectedParameter]?.unit || '' : ''}`,
         ...(isMetal ? [level] : []),
         actions
       ];
@@ -1539,7 +1539,7 @@ const Reports = () => {
                   <tr key={index}>
                     <td>{item.station}</td>
                     <td>
-                      {value.toFixed(2)} {getParameterUnit(selectedParameter)}
+                      {value.toFixed(3)} {getParameterUnit(selectedParameter)}
                     </td>
                     {isMetal && (
                       <td className={`level-${level.toLowerCase()}`}>{level}</td>
