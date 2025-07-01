@@ -444,6 +444,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   color: var(--text-light);
 }
 
+.comparison-values {
+  margin-top: 10px;
+}
+
 .comparison-values div {
   margin: 0.5rem 0;
   font-size: 0.95rem;
@@ -464,4 +468,19 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .comparison-values strong {
   font-weight: 600;
+}
+
+.selected-date-comparison-card {
+  margin: 20px 0;
+  padding: 15px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background: #f9f9f9;
+}
+
+.selected-date-comparison-card input[type="date"] {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 10px;
 }
