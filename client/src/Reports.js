@@ -833,7 +833,7 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calc
     );
   };
 
-  const renderComparativeAnalysis = () => (
+  const renderComparativeAnalysis = () => {
     if (!selectedParameter || !selectedDate) return null;
     const stationData = getStationComparisonData();
 
@@ -865,7 +865,7 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calc
             </Text>
           </View>
         );
-      })}
+      }}}
       
       {isMetal && (
         <View style={styles.legend}>
