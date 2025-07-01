@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Chart } from 'react-google-charts';
 import ComparisonSection from './ComparisonSection';
 import { CSVLink } from 'react-csv';
