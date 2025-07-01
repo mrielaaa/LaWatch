@@ -1028,39 +1028,39 @@ const Reports = () => {
       const comparisons = calculateComparisonData();
       if (!comparisons) return null;
       
-return (
-  <section className="comparison-section">
-    <h2>Trend Analysis: {selectedParameter} Changes Over Time</h2>
-    
-    {/* Today's value */}
-    <div className="today-value">
-      <span>Current {selectedParameter} Value: </span>
-      <strong>{data.currentAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
-    </div>
-
-    {/* Comparison cards */}
-    <div className="comparison-cards">
-      {Object.entries(comparisons).map(([period, comparisonData]) => ( // Renamed `data` to `comparisonData` to avoid conflict
-        <div key={period} className="comparison-card">
-          <h3>{period} ago ({comparisonData.date})</h3>
-          <div className="comparison-values">
-            <div>
-              <span>Previous Value: </span>
-              <strong>{data.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
-            </div>
-            <div className={comparisonData.isIncrease ? 'increase' : 'decrease'}>
-              <span>Change: </span>
-              <strong>
-                {data.difference.toFixed(6)} {getParameterUnit(selectedParameter)} (
-                {Math.abs(data.percentageChange).toFixed(1)}% {data.isIncrease ? '↑' : '↓'})
-              </strong>
-            </div>
+      return (
+        <section className="comparison-section">
+          <h2>Trend Analysis: {selectedParameter} Changes Over Time</h2>
+          
+          {/* Today's value */}
+          <div className="today-value">
+            <span>Current {selectedParameter} Value: </span>
+            <strong>{currentAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
           </div>
-        </div>
-      ))}
-    </div>
-  </section>
-);
+      
+          {/* Comparison cards */}
+          <div className="comparison-cards">
+            {Object.entries(comparisons).map(([period, comparisonData]) => (
+              <div key={period} className="comparison-card">
+                <h3>{period} ago ({comparisonData.date})</h3>
+                <div className="comparison-values">
+                  <div>
+                    <span>Previous Value: </span>
+                    <strong>{comparisonData.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
+                  </div>
+                  <div className={comparisonData.isIncrease ? 'increase' : 'decrease'}>
+                    <span>Change: </span>
+                    <strong>
+                      {comparisonData.difference.toFixed(6)} {getParameterUnit(selectedParameter)} (
+                      {Math.abs(comparisonData.percentageChange).toFixed(1)}% {comparisonData.isIncrease ? '↑' : '↓'})
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
     };
   
   useEffect(() => {
