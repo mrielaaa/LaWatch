@@ -1026,7 +1026,6 @@ const Reports = () => {
 
     const renderComparisonData = () => {
       const comparisons = calculateComparisonData();
-      const currentAvg = reportData.find(item => item.date === selectedDate)?.value;
       if (!comparisons) return null;
       
       return (
@@ -1035,8 +1034,10 @@ const Reports = () => {
           
           {/* Today's value */}
           <div className="today-value">
-            <span>Current {selectedParameter} Value: </span>
-            <strong>{currentAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
+            {Object.entries(comparisons).map(([comparisonData]) => (
+              <span>Current {selectedParameter} Value: </span>
+              <strong>{comparisonData.currentAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
+            ))}
           </div>
       
           {/* Comparison cards */}
