@@ -1027,6 +1027,66 @@ const Reports = () => {
     const renderComparisonData = () => {
       const comparisons = calculateComparisonData();
       if (!comparisons) return null;
+
+      // 1. Prepare data for the line graph (past year)
+      const oneYearAgo = new Date(selectedDate);
+      oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+    
+      const historicalData = csvData
+        .filter(row => {
+          const rowDate = new Date(row.date);
+          return rowDate >= oneYearAgo && rowDate <= new Date(selectedDate);
+        })
+        .map(row => ({
+          date: row.date,
+          value: getParameterValue(row, selectedParameter)
+        }))
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+    
+      // 2. Chart configuration
+      const chartData = {
+        labels: historicalData.map(item => item.date),
+        datasets: [
+          {
+            label: `${selectedParameter} Trend`,
+            data: historicalData.map(item => item.value),
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+            tension: 0.3,
+            fill: true
+          }
+        ]
+      };
+    
+      const chartOptions = {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'top',
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                return `${selectedParameter}: ${context.parsed.y.toFixed(6)} ${getParameterUnit(selectedParameter)}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: 'Date'
+            }
+          },
+          y: {
+            title: {
+              display: true,
+              text: `${selectedParameter} (${getParameterUnit(selectedParameter)})`
+            }
+          }
+        }
+      };
       
       return (
         <section className="comparison-section">
@@ -1035,23 +1095,25 @@ const Reports = () => {
           {/* Today's value */}
           <div className="today-value">
             <span>Current {selectedParameter} Value: </span>
-            <strong>
-              {comparisons[Object.keys(comparisons)[0]]?.currentAvg.toFixed(6)} 
-              {getParameterUnit(selectedParameter)}
-            </strong>
+            <strong>{comparisons[Object.keys(comparisons)[0]]?.currentAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
           </div>
-      
+    
+          {/* Line Chart */}
+          <div className="trend-chart" style={{ height: '300px', margin: '20px 0' }}>
+            <Line data={chartData} options={chartOptions} />
+          </div>
+    
           {/* Comparison cards */}
           <div className="comparison-cards">
             {Object.entries(comparisons).map(([period, comparisonData]) => (
               <div key={period} className="comparison-card">
-                <h3>A {period} ago ({comparisonData.date})</h3>
+                <h3>{period} ago ({comparisonData.date})</h3>
                 <div className="comparison-values">
                   <div>
                     <span>Previous Value: </span>
                     <strong>{comparisonData.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
                   </div>
-                  
+                   
                   {comparisonData.difference !== 0 && (
                     <div className={comparisonData.isIncrease ? 'increase' : 'decrease'}>
                       <span>Change: </span>
