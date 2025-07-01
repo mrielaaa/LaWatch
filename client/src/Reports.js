@@ -1051,18 +1051,23 @@ const Reports = () => {
                     <span>Previous Value: </span>
                     <strong>{comparisonData.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
                   </div>
-                  <div className={comparisonData.isIncrease ? 'increase' : 'decrease'}>
-                    <span>Change: </span>
-                    <strong className={comparisonData.difference === 0 ? "no-change" : ""}>
-                      {comparisonData.difference === 0 ? (
-                        "0% (No change)"
-                      ) : (
-                        `${comparisonData.difference.toFixed(6)} ${getParameterUnit(selectedParameter)} (
-                         ${Math.abs(comparisonData.percentageChange).toFixed(1)}% 
-                         ${comparisonData.isIncrease ? '↑' : '↓'})`
-                      )}
-                    </strong>
-                  </div>
+                  
+                  {comparisonData.difference !== 0 && (
+                    <div className={comparisonData.isIncrease ? 'increase' : 'decrease'}>
+                      <span>Change: </span>
+                      <strong>
+                        {comparisonData.difference.toFixed(6)} {getParameterUnit(selectedParameter)} (
+                        {Math.abs(comparisonData.percentageChange).toFixed(1)}% 
+                        {comparisonData.isIncrease ? '↑' : '↓'})
+                      </strong>
+                    </div>
+                  )}
+                  
+                  {comparisonData.difference === 0 && (
+                    <div className="no-change">
+                      <strong>No change (0%)</strong>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
