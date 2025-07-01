@@ -5,6 +5,7 @@ import { PDFDownloadLink, Document, Page, Text, View, StyleSheet } from '@react-
 import Papa from 'papaparse';
 import './Reports.css';
 import 'react-datepicker/dist/react-datepicker.css';
+import contaminationData from './contamination_prediction.csv';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -28,8 +29,7 @@ ChartJS.register(
   Legend
 );
 
-//Import the CSV file directly
-import contaminationData from './contamination_prediction.csv';
+
 
 //Parameter Classification System
 const parameterGroups = {
