@@ -5,6 +5,28 @@ import { PDFDownloadLink, Document, Page, Text, View, StyleSheet } from '@react-
 import Papa from 'papaparse';
 import './Reports.css';
 import 'react-datepicker/dist/react-datepicker.css';
+import { Line } from 'react-chartjs-2';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+} from 'chart.js';
+
+// Register ChartJS components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+);
 
 //Import the CSV file directly
 import contaminationData from './contamination_prediction.csv';
