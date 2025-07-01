@@ -865,7 +865,7 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calc
             </Text>
           </View>
         );
-      }}}
+      })}
       
       {isMetal && (
         <View style={styles.legend}>
@@ -884,7 +884,7 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calc
         </View>
       )}
     </View>
-  );
+  };
 
   const renderActionPlans = () => {
     if (!isMetal) return null;
