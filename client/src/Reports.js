@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Chart } from 'react-google-charts';
+import ComparisonSection from './ComparisonSection';
 import { CSVLink } from 'react-csv';
 import { PDFDownloadLink, Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import Papa from 'papaparse';
@@ -1423,7 +1424,6 @@ const Reports = () => {
                 selectedParameter={selectedParameter} 
                 selectedDate={selectedDate}
                 isMetal={isMetal}
-                calculateComparisonData={calculateComparisonData}
               />}
               fileName={`heavy-metal-contamination-report-${selectedParameter}-${selectedDate}.pdf`}
               className="export-btn pdf-btn"
@@ -1467,7 +1467,6 @@ const Reports = () => {
             </div>
           </section>
 
-          {renderComparisonData()}
           {renderThresholds()}
           {renderWaterQualityInfo()}
           
