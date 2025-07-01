@@ -1049,6 +1049,7 @@ const Reports = () => {
         availableDates={availableDates}
         getParameterValue={getParameterValue}
         getParameterUnit={getParameterUnit}
+        getPreviousPeriods={getPreviousPeriods} 
         findNearestDate={findNearestDate}
       />
     </div>
