@@ -984,7 +984,7 @@ const Reports = () => {
     };
   };
 
-  const getStationComparisonData = () => {
+  const getStationComparisonData = useCallback(() => {
     if (!csvData || !selectedParameter || !selectedDate) return [];
     
     return csvData
@@ -993,7 +993,7 @@ const Reports = () => {
         station: row.station,
         value: getParameterValue(row, selectedParameter)
       }));
-  };
+  }, [csvData, selectedParameter, selectedDate]);
   
   const findNearestDate = (targetDate, availableDates) => {
     if (!availableDates.length) return null;
