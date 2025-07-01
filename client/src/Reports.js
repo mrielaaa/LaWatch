@@ -1031,10 +1031,12 @@ const Reports = () => {
       return (
         <section className="comparison-section">
           <h2>Trend Analysis: {selectedParameter} Changes Over Time</h2>
-          <div>
+
+          <div className="today-value">
             <span>Current {selectedParameter} Value: </span>
-            <strong>{data.currentAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
+            <strong>{Math.round(currentAvg * 1000000) / 1000000} {getParameterUnit(selectedParameter)}</strong>
           </div>
+              
           <div className="comparison-cards">
             {Object.entries(comparisons).map(([period, data]) => (
               <div key={period} className="comparison-card">
