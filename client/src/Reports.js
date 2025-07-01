@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
 
 // PDF Document Component
 // PDF Document Component with Classification Thresholds
-const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal }) => {
+const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calculateComparisonData }) => {
   const validPresentLevels = getValidPresentLevels(reportData, selectedParameter, isMetal);
   const worstStation = reportData.reduce((worst, current) => {
     const currentValue = getParameterValue(current, selectedParameter);
@@ -629,41 +629,6 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal }) =>
           } {metalStandards[selectedParameter]?.unit || ''} ({worstLevel} level)
         </Text>
       </View>
-    );
-  };
-
-  const renderComparisonData = () => {
-    const comparisons = props.calculateComparisonData();
-    if (!comparisons) return null;
-    
-    return (
-      <section className="comparison-section">
-        <h2>Trend Analysis: {selectedParameter} Changes Over Time</h2>
-        <div className="comparison-cards">
-          {Object.entries(comparisons).map(([period, data]) => (
-            <div key={period} className="comparison-card">
-              <h3>Compared to {period} ago ({data.date})</h3>
-              <div className="comparison-values">
-                <div>
-                  <span>Current Average: </span>
-                  <strong>{data.currentAvg.toFixed(2)} {getParameterUnit(selectedParameter)}</strong>
-                </div>
-                <div>
-                  <span>Previous Average: </span>
-                  <strong>{data.previousAvg.toFixed(2)} {getParameterUnit(selectedParameter)}</strong>
-                </div>
-                <div className={data.isIncrease ? 'increase' : 'decrease'}>
-                  <span>Change: </span>
-                  <strong>
-                    {data.difference.toFixed(2)} {getParameterUnit(selectedParameter)} (
-                    {Math.abs(data.percentageChange).toFixed(1)}% {data.isIncrease ? '↑' : '↓'})
-                  </strong>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
     );
   };
 
@@ -1058,6 +1023,41 @@ const Reports = () => {
     
     return comparisons;
   };
+
+    const renderComparisonData = () => {
+      const comparisons = calculateComparisonData();
+      if (!comparisons) return null;
+      
+      return (
+        <section className="comparison-section">
+          <h2>Trend Analysis: {selectedParameter} Changes Over Time</h2>
+          <div className="comparison-cards">
+            {Object.entries(comparisons).map(([period, data]) => (
+              <div key={period} className="comparison-card">
+                <h3>Compared to {period} ago ({data.date})</h3>
+                <div className="comparison-values">
+                  <div>
+                    <span>Current Average: </span>
+                    <strong>{data.currentAvg.toFixed(2)} {getParameterUnit(selectedParameter)}</strong>
+                  </div>
+                  <div>
+                    <span>Previous Average: </span>
+                    <strong>{data.previousAvg.toFixed(2)} {getParameterUnit(selectedParameter)}</strong>
+                  </div>
+                  <div className={data.isIncrease ? 'increase' : 'decrease'}>
+                    <span>Change: </span>
+                    <strong>
+                      {data.difference.toFixed(2)} {getParameterUnit(selectedParameter)} (
+                      {Math.abs(data.percentageChange).toFixed(1)}% {data.isIncrease ? '↑' : '↓'})
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    };
   
   useEffect(() => {
   const loadData = async () => {
