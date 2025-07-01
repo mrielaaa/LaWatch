@@ -87,7 +87,7 @@ const ComparisonSection = ({
 
   return (
     <section className="comparison-section">
-      <h3>{selectedParameter} Changes Over Time</h3>
+      <h3>Changes Over Time</h3>
       
       {/* Today's value */}
       <div className="today-value">
