@@ -9,6 +9,14 @@ import 'react-datepicker/dist/react-datepicker.css';
 //Import the CSV file directly
 import contaminationData from './contamination_prediction.csv';
 
+// State declaration added by Mariel for date comparison
+const [comparisonData, setComparisonData] = useState({
+  week: null,
+  month: null,
+  quarter: null,
+  year: null
+});
+
 //Parameter Classification System
 const parameterGroups = {
   metals: [
@@ -311,6 +319,53 @@ const actionPlans = {
     ],
     classificationImpact: "Water meets Class A/B standards - suitable for drinking with appropriate treatment"
   }
+};
+
+// Helper functions added by Mariel for comparison of dates
+const getPreviousPeriodData = (currentDate, period, allData) => {
+  const current = new Date(currentDate);
+  let targetDate;
+
+  switch (period) {
+    case 'week':
+      targetDate = new Date(current.setDate(current.getDate() - 7));
+      break;
+    case 'month':
+      targetDate = new Date(current.setMonth(current.getMonth() - 1));
+      break;
+    case 'quarter':
+      targetDate = new Date(current.setMonth(current.getMonth() - 3));
+      break;
+    case 'year':
+      targetDate = new Date(current.setFullYear(current.getFullYear() - 1));
+      break;
+    default:
+      return null;
+  }
+
+  const targetDateStr = targetDate.toISOString().split('T')[0];
+  return allData.filter(row => row.date === targetDateStr);
+};
+
+const calculateComparison = (currentData, previousData, parameter) => {
+  if (!currentData.length || !previousData.length) return null;
+
+  const currentValues = currentData.map(item => getParameterValue(item, parameter));
+  const previousValues = previousData.map(item => getParameterValue(item, parameter));
+
+  const currentAvg = currentValues.reduce((sum, val) => sum + val, 0) / currentValues.length;
+  const previousAvg = previousValues.reduce((sum, val) => sum + val, 0) / previousValues.length;
+
+  const difference = currentAvg - previousAvg;
+  const percentageChange = (difference / previousAvg) * 100;
+
+  return {
+    currentAvg,
+    previousAvg,
+    difference,
+    percentageChange,
+    direction: difference > 0 ? 'increase' : difference < 0 ? 'decrease' : 'no change'
+  };
 };
 
 // Helper function to get parameter values
@@ -935,63 +990,95 @@ const Reports = () => {
   const [selectedDate, setSelectedDate] = useState(null); 
   const [availableDates, setAvailableDates] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  
+
+  // Updated useEffect
   useEffect(() => {
-  const loadData = async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(contaminationData);
-      const reader = response.body.getReader();
-      const result = await reader.read();
-      const decoder = new TextDecoder('utf-8');
-      const csvString = decoder.decode(result.value);
+    const loadData = async () => {
+      setIsLoading(true);
+      try {
+        const response = await fetch(contaminationData);
+        const reader = response.body.getReader();
+        const result = await reader.read();
+        const decoder = new TextDecoder('utf-8');
+        const csvString = decoder.decode(result.value);
+        
+        Papa.parse(csvString, {
+          header: true,
+          complete: (results) => {
+            // Normalize dates and filter out empty ones
+            const processedData = results.data
+              .map(row => {
+                if (row.date) {
+                  // Convert from "1/1/2024" to "2024-01-01" format
+                  const [month, day, year] = row.date.split('/');
+                  const normalizedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+                  return {
+                    ...row,
+                    date: normalizedDate,
+                    originalDate: row.date // Keep original format if needed
+                  };
+                }
+                return null;
+              })
+              .filter(Boolean);
+  
+            console.log('First 5 rows with iron values:', processedData.slice(0, 5).map(row => ({
+              station: row.station,
+              iron: row.iron,
+              date: row.date,
+              originalDate: row.originalDate
+            })));
+  
+            const dates = [...new Set(processedData.map(row => row.date))].sort();
+            setAvailableDates(dates);
+            if (dates.length > 0) setSelectedDate(dates[0]);
+            setCsvData(processedData);
+            setIsLoading(false);
+          },
+          error: (error) => {
+            console.error('Error parsing CSV:', error);
+            setIsLoading(false);
+          }
+        });
+      } catch (error) {
+        console.error('Error loading CSV:', error);
+        setIsLoading(false);
+      }
+    };
+  
+    loadData();
+  }, []);
+  
+  // New useEffect for handling comparisons when data or selections change
+  useEffect(() => {
+    if (csvData && selectedDate) {
+      const currentData = csvData.filter(row => row.date === selectedDate);
       
-      Papa.parse(csvString, {
-        header: true,
-        complete: (results) => {
-          // Normalize dates and filter out empty ones
-          const processedData = results.data
-            .map(row => {
-              if (row.date) {
-                // Convert from "1/1/2024" to "2024-01-01" format
-                const [month, day, year] = row.date.split('/');
-                const normalizedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-                return {
-                  ...row,
-                  date: normalizedDate,
-                  originalDate: row.date // Keep original format if needed
-                };
-              }
-              return null;
-            })
-            .filter(Boolean);
-
-          console.log('First 5 rows with iron values:', processedData.slice(0, 5).map(row => ({
-            station: row.station,
-            iron: row.iron,
-            date: row.date,
-            originalDate: row.originalDate
-          })));
-
-          const dates = [...new Set(processedData.map(row => row.date))].sort();
-          setAvailableDates(dates);
-          if (dates.length > 0) setSelectedDate(dates[0]);
-          setCsvData(processedData);
-          setIsLoading(false);
-        },
-        error: (error) => {
-          console.error('Error parsing CSV:', error);
-          setIsLoading(false);
-        }
-      });
-    } catch (error) {
-      console.error('Error loading CSV:', error);
-      setIsLoading(false);
+      const comparisons = {
+        week: calculateComparison(
+          currentData,
+          getPreviousPeriodData(selectedDate, 'week', csvData),
+          selectedParameter
+        ),
+        month: calculateComparison(
+          currentData,
+          getPreviousPeriodData(selectedDate, 'month', csvData),
+          selectedParameter
+        ),
+        quarter: calculateComparison(
+          currentData,
+          getPreviousPeriodData(selectedDate, 'quarter', csvData),
+          selectedParameter
+        ),
+        year: calculateComparison(
+          currentData,
+          getPreviousPeriodData(selectedDate, 'year', csvData),
+          selectedParameter
+        )
+      };
+      setComparisonData(comparisons);
     }
-  };
-
-  loadData();
-}, []);
+  }, [csvData, selectedDate, selectedParameter]);
 
   const handleDateChange = (e) => {
   const selected = e.target.value;
@@ -1351,6 +1438,58 @@ const Reports = () => {
     );
   };
 
+// New render function added by Mariel
+const renderComparisonTable = () => {
+  if (!isMetal) return null;
+
+  return (
+    <section className="comparison-section">
+      <h2>Trend Analysis: {selectedParameter} Changes Over Time</h2>
+      <table className="comparison-table">
+        <thead>
+          <tr>
+            <th>Time Period</th>
+            <th>Current Avg ({metalStandards[selectedParameter]?.unit || ''})</th>
+            <th>Previous Avg</th>
+            <th>Difference</th>
+            <th>% Change</th>
+            <th>Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(comparisonData).map(([period, data]) => (
+            data ? (
+              <tr key={period}>
+                <td>{period.charAt(0).toUpperCase() + period.slice(1)}</td>
+                <td>{data.currentAvg.toFixed(2)}</td>
+                <td>{data.previousAvg.toFixed(2)}</td>
+                <td className={data.direction}>
+                  {Math.abs(data.difference).toFixed(2)} {data.direction === 'increase' ? '↑' : '↓'}
+                </td>
+                <td className={data.direction}>
+                  {Math.abs(data.percentageChange).toFixed(1)}%
+                </td>
+                <td>
+                  <span className={`trend-indicator ${data.direction}`}>
+                    {data.direction === 'increase' ? 'Worsening' : 
+                     data.direction === 'decrease' ? 'Improving' : 'Stable'}
+                  </span>
+                </td>
+              </tr>
+            ) : (
+              <tr key={period}>
+                <td>{period.charAt(0).toUpperCase() + period.slice(1)}</td>
+                <td colSpan="5">No data available for comparison</td>
+              </tr>
+            )
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+};
+
+
   return (
     <div className="report-container">
       <h1>Heavy Metal Concentration and Water Quality Monitoring Report</h1>
@@ -1419,7 +1558,8 @@ const Reports = () => {
               />
             </div>
           </section>
-          
+
+          {isMetal && renderComparisonTable()}
           {renderThresholds()}
           {renderWaterQualityInfo()}
           
