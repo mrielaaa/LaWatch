@@ -449,6 +449,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   font-size: 0.95rem;
 }
 
+.no-change {
+  color: #666;
+  font-style: italic;
+}
+
 .increase {
   color: var(--danger-color);
 }
