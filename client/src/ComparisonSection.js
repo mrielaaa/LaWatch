@@ -91,7 +91,7 @@ const ComparisonSection = ({
       
       {/* Today's value */}
       <div className="today-value">
-        <span>Current {selectedParameter} Value: </span>
+        <span>Current {selectedParameter} Average: </span>
         <strong>{todayAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
       </div>
 
@@ -107,7 +107,7 @@ const ComparisonSection = ({
         {customComparisonData && (
           <div className="comparison-values">
             <div>
-              <span>Value on {customComparisonData.date}: </span>
+              <span>Average on {customComparisonData.date}: </span>
               <strong>{customComparisonData.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
             </div>
             <div className={customComparisonData.isIncrease ? 'increase' : 'decrease'}>
@@ -129,7 +129,7 @@ const ComparisonSection = ({
             <h3>A {period} ago ({comparisonData.date})</h3>
             <div className="comparison-values">
               <div>
-                <span>Previous Value: </span>
+                <span>Previous Average: </span>
                 <strong>{comparisonData.previousAvg.toFixed(6)} {getParameterUnit(selectedParameter)}</strong>
               </div>
 
