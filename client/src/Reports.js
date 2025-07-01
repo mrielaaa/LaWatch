@@ -314,6 +314,103 @@ const actionPlans = {
   }
 };
 
+const previousMeasures = {
+    title: "Previous Measures Resulted in HM Reduction",
+    steps: [
+        "1. Illegal Aquaculture Demolition (2020-2023):",
+        "   - Demolished 3,267 hectares of illegal fish pens/cages",
+        "   - Result: Improved water circulation reduced organic load",
+        "   - Limitation: Pb levels in fish remain high (legacy contamination)",
+        
+        "2. Stricter Industrial Enforcement (2018-2024):",
+        "   - Issued NOVs and CDOs to polluting industries",
+        "   - Result: Cd and Zn reduced in western tributaries",
+        "   - Data: 2024 study showed declining trends post-enforcement",
+        "   - Exception: As remains high (116.2 µg/L) from geothermal sources",
+        
+        "3. Tributary Cleanups (Mangangate River 2021-2023):",
+        "   - Removed solid waste and informal settlements",
+        "   - Result: 15% reduction in Pb in adjacent lake sediments",
+        "   - Challenge: Seasonal runoff still causes monsoon spikes",
+        
+        "4. Sediment Dredging Pilot (2022-2024):",
+        "   - Targeted HM hotspots like Diablo Pass",
+        "   - Result: 20% reduction in Cu and Ni in dredged zones",
+        "   - Issue: Limited scalability due to cost and contamination risks",
+        
+        "5. Watershed Reforestation (NGP 2011-2024):",
+        "   - Planted 345,191 seedlings in critical areas",
+        "   - Result: Reduced Mn and Fe in eastern inflows",
+        "   - Ongoing: Western industrial zones still dominant HM sources"
+    ],
+    residentGuidance: [
+        "MONITORING: Check latest LLDA fish consumption advisories",
+        "SAFETY: Avoid catching/eating fish from western sectors during monsoon",
+        "REPORTING: Notify authorities of suspected industrial discharges",
+        "ADVOCACY: Support stronger enforcement of environmental laws"
+    ],
+};
+
+const styles = StyleSheet.create({
+  section: {
+    marginBottom: 20,
+    padding: 15,
+    backgroundColor: '#f9f9f9',
+    borderLeftWidth: 4,
+    borderLeftColor: '#4285F4',
+    borderRadius: 4
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#2c3e50',
+    marginBottom: 15
+  },
+  measuresList: {
+    fontSize: 10,
+    lineHeight: 1.5,
+    color: '#555',
+    marginBottom: 15
+  },
+  measureItem: {
+    marginVertical: 3 
+  },
+  measureTitle: {
+    fontWeight: 'bold',
+    color: '#2c3e50'
+  },
+  guidanceContainer: {
+    marginTop: 15
+  },
+  guidanceTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginBottom: 8
+  },
+  guidanceList: {
+    fontSize: 14,
+    lineHeight: 1.6,
+    paddingLeft: 20
+  },
+  guidanceItem: {
+    marginBottom: 8
+  },
+  findingsContainer: {
+    marginTop: 15
+  },
+  findingsTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginBottom: 8
+  },
+  findingsList: {
+    fontSize: 12,
+    fontStyle: 'italic',
+    lineHeight: 1.6,
+    color: '#555'
+  }
+});
+
 // Helper function to get parameter values
 const getParameterValue = (item, parameter) => {
   const paramLower = parameter.toLowerCase();
@@ -1359,30 +1456,36 @@ const Reports = () => {
     );
   };
 
-  const renderPreviousMeasures = () => (
-    <section className="previous-measures">
-      <h2>5. Previous Measures Resulted in HM Reduction</h2>
-      
-      {previousMeasures.map((measure, index) => (
-        <div key={index} className="measure-card">
-          <h3>{measure.title}</h3>
-          <div className="measure-content">
-            <p><strong>Action:</strong> {measure.action}</p>
-            <p><strong>Result:</strong> {measure.result}</p>
-          </div>
-        </div>
+ const renderPreviousMeasures = () => (
+  <View style={styles.section} wrap={false}>
+    <Text style={styles.sectionTitle}>{previousMeasures.title}</Text>
+    
+    {/* Measures List */}
+    <View style={styles.measuresList}>
+      {previousMeasures.steps.map((step, index) => (
+        <Text 
+          key={index} 
+          style={[
+            styles.measureItem,
+            step.startsWith('   -') ? {} : styles.measureTitle
+          ]}
+        >
+          {step}
+        </Text>
       ))}
-  
-      <div className="key-challenges">
-        <h3>Key Challenges:</h3>
-        <ul>
-          {keyChallenges.map((challenge, index) => (
-            <li key={index}>{challenge}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
+    </View>
+    
+    {/* Resident Guidance */}
+    <View style={styles.guidanceContainer}>
+      <Text style={styles.guidanceTitle}>Resident Guidance:</Text>
+      <View style={styles.guidanceList}>
+        {previousMeasures.residentGuidance.map((item, index) => (
+          <Text key={index} style={styles.guidanceItem}>• {item}</Text>
+        ))}
+      </View>
+    </View>
+  </View>
+);
 
   const renderActionPlans = () => {
   if (!isMetal) return null;
@@ -1576,6 +1679,7 @@ const Reports = () => {
           </table>
           
           {renderActionPlans()}
+          {renderPreviousMeasures()}
           {renderWaterQualityGuidance()}
           
           <section className="summary-action">
