@@ -351,66 +351,6 @@ const previousMeasures = {
     ],
 };
 
-const styles = StyleSheet.create({
-  section: {
-    marginBottom: 20,
-    padding: 15,
-    backgroundColor: '#f9f9f9',
-    borderLeftWidth: 4,
-    borderLeftColor: '#4285F4',
-    borderRadius: 4
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-    marginBottom: 15
-  },
-  measuresList: {
-    fontSize: 10,
-    lineHeight: 1.5,
-    color: '#555',
-    marginBottom: 15
-  },
-  measureItem: {
-    marginVertical: 3 
-  },
-  measureTitle: {
-    fontWeight: 'bold',
-    color: '#2c3e50'
-  },
-  guidanceContainer: {
-    marginTop: 15
-  },
-  guidanceTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginBottom: 8
-  },
-  guidanceList: {
-    fontSize: 14,
-    lineHeight: 1.6,
-    paddingLeft: 20
-  },
-  guidanceItem: {
-    marginBottom: 8
-  },
-  findingsContainer: {
-    marginTop: 15
-  },
-  findingsTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginBottom: 8
-  },
-  findingsList: {
-    fontSize: 12,
-    fontStyle: 'italic',
-    lineHeight: 1.6,
-    color: '#555'
-  }
-});
-
 // Helper function to get parameter values
 const getParameterValue = (item, parameter) => {
   const paramLower = parameter.toLowerCase();
@@ -1457,34 +1397,29 @@ const Reports = () => {
   };
 
  const renderPreviousMeasures = () => (
-  <View style={styles.section} wrap={false}>
-    <Text style={styles.sectionTitle}>{previousMeasures.title}</Text>
+ <div style={styles.container}>
+    <h2 style={styles.title}>{previousMeasures.title}</h2>
     
     {/* Measures List */}
-    <View style={styles.measuresList}>
+    <div style={styles.measuresList}>
       {previousMeasures.steps.map((step, index) => (
-        <Text 
+        <p 
           key={index} 
-          style={[
-            styles.measureItem,
-            step.startsWith('   -') ? {} : styles.measureTitle
-          ]}
+          style={step.startsWith('   -') ? styles.bulletPoint : styles.measureTitle}
         >
           {step}
-        </Text>
+        </p>
       ))}
-    </View>
+    </div>
     
     {/* Resident Guidance */}
-    <View style={styles.guidanceContainer}>
-      <Text style={styles.guidanceTitle}>Resident Guidance:</Text>
-      <View style={styles.guidanceList}>
-        {previousMeasures.residentGuidance.map((item, index) => (
-          <Text key={index} style={styles.guidanceItem}>• {item}</Text>
-        ))}
-      </View>
-    </View>
-  </View>
+    <h3 style={styles.subheading}>Resident Guidance:</h3>
+    <ul style={styles.guidanceList}>
+      {previousMeasures.residentGuidance.map((item, index) => (
+        <li key={index} style={styles.guidanceItem}>{item}</li>
+      ))}
+    </ul>
+  </div>
 );
 
   const renderActionPlans = () => {
