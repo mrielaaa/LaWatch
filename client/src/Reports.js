@@ -1500,6 +1500,10 @@ const Reports = () => {
                 className="responsive-chart"
               />
             </div>
+            <p className="comparison-description">
+              {getStationComparisonDescription(filteredData, selectedParameter)}
+            </p>
+                  
           </section>
           <div className="reports-container">      
             <ComparisonSection 
@@ -1513,10 +1517,6 @@ const Reports = () => {
               findNearestDate={findNearestDate}
             />
           </div>
-          
-          <p className="comparison-description">
-            {getStationComparisonDescription(filteredData, selectedParameter)}
-          </p>
 
           {renderThresholds()}
           {renderWaterQualityInfo()}
