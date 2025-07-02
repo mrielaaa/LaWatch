@@ -13,9 +13,9 @@ const DateSelector = ({ availableDates = [], onDateChange }) => {
     };
 
     const disabledDate = (current) => {
-      if (!availableDates.length) return false; //Allow all if no dates exist
-      const formattedDate = dayjs(current).format('YYYY-MM-DD');
-      return !availableDates.map(parseDate).includes(formattedDate);
+      if (!availableDates.length) return false;
+      const formattedDate = dayjs(current).format('M/D/YYYY');
+      return !availableDates.includes(formattedDate);
     };
 
   return (
@@ -24,7 +24,6 @@ const DateSelector = ({ availableDates = [], onDateChange }) => {
         disabledDate={disabledDate}
         onChange={(date) => {
           if (date) {
-            //Convert selected date back to MM/DD/YYYY if needed
             const formattedDate = date.format('M/D/YYYY');
             onDateChange(formattedDate);
           } else {
