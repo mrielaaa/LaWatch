@@ -2,13 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import DateSelector from './DateSelector'; 
 import ContaminationMap from './ContaminationMap';
 import Papa from 'papaparse';
-import zincCSV from './zinc.csv';
-import leadCSV from './lead.csv';
-import ironCSV from './iron.csv';
-import arsenicCSV from './arsenic.csv';
-import chromiumCSV from './chromium.csv';
-import modelWithCalibratedCSV from './model_with_calibrated.csv';
-import untilJuly5CSV from './Until_July_5.csv';
+import dayjs from 'dayjs';
 
 const getYearFromDate = (dateStr) => {
   // Assumes dateStr is in YYYY-MM-DD or similar format
@@ -42,16 +36,9 @@ const Map = () => {
           skipEmptyLines: true,
           dynamicTyping: true,
           complete: (results) => {
-            // For metals, each row is a date, columns are stations
-            if (['zinc.csv', 'lead.csv', 'iron.csv', 'arsenic.csv', 'chromium.csv'].some(f => file.includes(f))) {
-              results.data.forEach(row => {
-                if (row.date) dates.add(row.date);
-              });
-            } else {
-              results.data.forEach(row => {
-                if (row[dateField]) dates.add(row[dateField]);
-              });
-            }
+            results.data.forEach(row => {
+              if (row[dateField]) dates.add(row[dateField]);
+            });
             resolve();
           },
           error: (error) => reject(error)
@@ -60,17 +47,10 @@ const Map = () => {
     };
 
     const loadAllDates = async () => {
-      await Promise.all([
-        parseCSV('/contamination_prediction.csv'),
-        parseCSV(zincCSV),
-        parseCSV(leadCSV),
-        parseCSV(ironCSV),
-        parseCSV(arsenicCSV),
-        parseCSV(chromiumCSV),
-        parseCSV(modelWithCalibratedCSV),
-        parseCSV(untilJuly5CSV)
-      ]);
-      const sortedDates = Array.from(dates).sort((a, b) => new Date(a) - new Date(b));
+      await parseCSV('/2019-July2025_All_Metals.csv');
+      const sortedDates = Array.from(dates)
+        .map(d => dayjs(d, ['M/D/YYYY', 'YYYY-MM-DD']).format('M/D/YYYY'))
+        .sort((a, b) => new Date(a) - new Date(b));
       setAvailableDates(sortedDates);
       if (sortedDates.length) {
         setSelectedYear(getYearFromDate(sortedDates[sortedDates.length - 1]));
@@ -140,11 +120,176 @@ const Map = () => {
         zIndex: 500,
         position: 'relative'
       }}>
-        <DateSelector 
-          availableDates={availableDates} 
-          onDateChange={setSelectedDate} 
-          isLoading={isLoading}
-        />
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 24, marginTop: 5 }}>
+          <div style={{ flex: 1 }}>
+            <DateSelector 
+              availableDates={availableDates} 
+              onDateChange={setSelectedDate} 
+              isLoading={isLoading}
+            />
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <div className="legend-container1" style={{
+              borderRadius: 8,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.07)',
+              padding: '12px 18px',
+              zIndex: 1000,
+              fontSize: 15,
+              lineHeight: 1.7,
+              minWidth: 120
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{
+                  display: 'inline-block',
+                  width: 10,
+                  height: 10,
+                  border: '3px solid #4CAF50',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 17,
+                  height: 17,
+                  border: '3px solid #4CAF50',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 24,
+                  height: 24,
+                  border: '3px solid #4CAF50',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 31,
+                  height: 31,
+                  border: '3px solid #4CAF50',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 38,
+                  height: 38,
+                  border: '3px solid #4CAF50',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span>Low</span>
+              </div>
+            </div>
+            <div className="legend-container2" style={{
+              borderRadius: 8,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.07)',
+              padding: '12px 18px',
+              zIndex: 1000,
+              fontSize: 15,
+              lineHeight: 1.7,
+              minWidth: 120
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{
+                  display: 'inline-block',
+                  width: 10,
+                  height: 10,
+                  border: '3px solid #FFC107',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 17,
+                  height: 17,
+                  border: '3px solid #FFC107',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 24,
+                  height: 24,
+                  border: '3px solid #FFC107',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 31,
+                  height: 31,
+                  border: '3px solid #FFC107',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 38,
+                  height: 38,
+                  border: '3px solid #FFC107',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span>Moderate</span>
+              </div>
+            </div>
+            <div className="legend-container3" style={{
+              borderRadius: 8,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.07)',
+              padding: '12px 18px',
+              zIndex: 1000,
+              fontSize: 15,
+              lineHeight: 1.7,
+              minWidth: 120
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{
+                  display: 'inline-block',
+                  width: 10,
+                  height: 10,
+                  border: '3px solid #F44336',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 17,
+                  height: 17,
+                  border: '3px solid #F44336',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 24,
+                  height: 24,
+                  border: '3px solid #F44336',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 31,
+                  height: 31,
+                  border: '3px solid #F44336',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span style={{
+                  display: 'inline-block',
+                  width: 38,
+                  height: 38,
+                  border: '3px solid #F44336',
+                  borderRadius: '50%',
+                  marginRight: 8
+                }}></span>
+                <span>High</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <div className="area-type-toggles" style={{ marginTop: '10px' }}>
           <label style={{ marginRight: '15px', display: 'inline-flex', alignItems: 'center' }}>
             <input
