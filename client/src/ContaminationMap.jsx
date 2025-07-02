@@ -4,8 +4,10 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import dayjs from 'dayjs';
 import Papa from 'papaparse';
-import csvFile from './contamination_prediction.csv';
+import csvFile from './2019-July2025_All_Metals.csv';
 import './ContaminationMap.css';
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -127,11 +129,35 @@ const getScaledRadius = (value, min, max) => {
   return minRadius + ((value - min) / (max - min)) * (maxRadius - minRadius);
 };
 
-// Returns radius based on category
+// Define radii for each category
+const CATEGORY_RADII = {
+  low:    { min: 10,  max: 38 },
+  moderate: { min: 10, max: 38 },
+  high:   { min: 10, max: 38 }
+};
+
+// Interpolate radius within each category
 const getCategoryRadius = (value, thresholds) => {
-  if (value < thresholds.low) return 8;        // Low: smallest
-  if (value < thresholds.high) return 16;      // Moderate: medium
-  return 24;                                   // High: largest
+  if (value < thresholds.low) {
+    // Low category
+    const min = 0;
+    const max = thresholds.low;
+    const { min: minR, max: maxR } = CATEGORY_RADII.low;
+    return minR + ((value - min) / (max - min)) * (maxR - minR);
+  } else if (value < thresholds.high) {
+    // Moderate category
+    const min = thresholds.low;
+    const max = thresholds.high;
+    const { min: minR, max: maxR } = CATEGORY_RADII.moderate;
+    return minR + ((value - min) / (max - min)) * (maxR - minR);
+  } else {
+    // High category
+    const min = thresholds.high;
+    const max = thresholds.high * 2; // or use max value from your data if available
+    const { min: minR, max: maxR } = CATEGORY_RADII.high;
+    // Clamp to max radius if value exceeds expected max
+    return Math.min(maxR, minR + ((value - min) / (max - min)) * (maxR - minR));
+  }
 };
 
 const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}, satelliteEnabled = false }) => {
@@ -143,6 +169,8 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
   const [csvData, setCsvData] = useState([]);
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [baseLayer, setBaseLayer] = useState('streets');
+  const [availableDates, setAvailableDates] = useState([]);
+  const [setSelectedDate] = useState('');
 
   //Load and parse CSV data
   useEffect(() => {
@@ -156,6 +184,10 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
         dynamicTyping: true,
         complete: (results) => {
           setCsvData(results.data);
+          const uniqueDates = Array.from(
+            new Set(results.data.map(row => dayjs(row.date, ['YYYY-MM-DD', 'M/D/YYYY'], true).format('YYYY-MM-DD')))
+          ).filter(Boolean).sort();
+          setAvailableDates(uniqueDates);
         },
         error: (error) => {
           console.error('Error parsing CSV:', error);
