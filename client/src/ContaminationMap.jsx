@@ -6,8 +6,6 @@ import dayjs from 'dayjs';
 import Papa from 'papaparse';
 import csvFile from './contamination_prediction.csv';
 import './ContaminationMap.css';
-import modelWithCalibratedCSV from './model_with_calibrated.csv';
-import untilJuly5CSV from './Until_July_5.csv';
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -97,6 +95,45 @@ const metalStandards = {
   }
 };
 
+const WATER_QUALITY_COLORS = {
+  turbidity_calibrated: '#2196F3', // blue
+  chla_calibrated: '#00BFFF',      // deep sky blue
+  tss_calibrated: '#1976D2',       // darker blue
+};
+
+// Reference min/max for each heavy metal
+const METAL_MIN_MAX = {
+  iron: { min: 0.1152, max: 7.5 },
+  chromium_predicted: { min: 0.0005, max: 0.0349 },
+  lead_predicted: { min: 0.0021, max: 0.0373 },
+  arsenic_predicted: { min: 0.0014, max: 0.0059 },
+  zinc_predicted: { min: 0.0189, max: 0.0285 }
+};
+
+// Category thresholds for each metal
+const METAL_THRESHOLDS = {
+  iron: { low: 7.5, high: 35 },
+  chromium_predicted: { low: 0.04, high: 0.04 },
+  lead_predicted: { low: 0.1, high: 0.2 },
+  zinc_predicted: { low: 8, high: 8 },
+  arsenic_predicted: { low: 0.04, high: 0.08 }
+};
+
+const getScaledRadius = (value, min, max) => {
+  const minRadius = 10;
+  const maxRadius = 38;
+  if (value <= min) return minRadius;
+  if (value >= max) return maxRadius;
+  return minRadius + ((value - min) / (max - min)) * (maxRadius - minRadius);
+};
+
+// Returns radius based on category
+const getCategoryRadius = (value, thresholds) => {
+  if (value < thresholds.low) return 8;        // Low: smallest
+  if (value < thresholds.high) return 16;      // Moderate: medium
+  return 24;                                   // High: largest
+};
+
 const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}, satelliteEnabled = false }) => {
   const [activeLayers, setActiveLayers] = useState({
     metals: METAL_KEYS.reduce((acc, metal) => ({ ...acc, [metal]: false }), {}),
@@ -104,9 +141,6 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
   });
 
   const [csvData, setCsvData] = useState([]);
-  const [extraCsvData, setExtraCsvData] = useState({
-    modelWithCalibrated: []
-  });
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [baseLayer, setBaseLayer] = useState('streets');
 
@@ -130,40 +164,6 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
     };
 
     fetchData();
-  }, []);
-
-  //Load and parse extra CSV files
-  useEffect(() => {
-    const fetchExtraCSVs = async () => {
-      const parseCSV = async (file) => {
-        const response = await fetch(file);
-        const text = await response.text();
-        return new Promise((resolve, reject) => {
-          Papa.parse(text, {
-            header: true,
-            skipEmptyLines: true,
-            dynamicTyping: true,
-            complete: (results) => resolve(results.data),
-            error: (error) => reject(error)
-          });
-        });
-      };
-
-      try {
-        const [
-          modelWithCalibrated
-        ] = await Promise.all([
-          parseCSV(modelWithCalibratedCSV)
-        ]);
-        setExtraCsvData({
-          modelWithCalibrated
-        });
-      } catch (e) {
-        console.error('Error loading extra CSVs:', e);
-      }
-    };
-
-    fetchExtraCSVs();
   }, []);
 
   //Determine contamination level and color
@@ -301,64 +301,8 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
       .filter(row => row.coordinates);
   }, [csvData, selectedDate]);
 
-  //Merged extra stations data
-  const mergedExtraStations = useMemo(() => {
-    // Helper to map station names to coordinates
-    const getCoords = (station) => {
-      // Try to match with your STATION_COORDINATES keys
-      const mapping = {
-        'Central_West_Bay': 'Central West Bay',
-        'East_Bay': 'East Bay',
-        'Central_Bay': 'Central Bay',
-        'Northern_West_Bay': 'Northern West Bay',
-        'South_Bay': 'South Bay',
-        'West_Bay_San_Pedro': 'San Pedro (West Bay)',
-        'West_Bay_Sta_Rosa': 'Sta. Rosa (West Bay)',
-        'Central_Bay_Sanctuary': 'Fish Sanctuary (Central Bay)',
-        'East_Bay_Pagsanjan': 'Pagsanjan (East Bay)'
-      };
-      return STATION_COORDINATES[mapping[station]] || null;
-    };
-
-    const metals = ['zinc', 'lead', 'iron', 'arsenic', 'chromium'].flatMap(metal => {
-      return (extraCsvData[metal] || []).flatMap(row => {
-        return Object.keys(row)
-          .filter(station => station !== 'date')
-          .map(station => ({
-            stationName: station,
-            coordinates: getCoords(station),
-            date: row.date,
-            [metal]: Number(row[station]) || 0
-          }));
-      });
-    });
-
-    const waterQuality = (extraCsvData.modelWithCalibrated || []).map(row => ({
-      ...row,
-      stationName: row.station,
-      coordinates: getCoords(row.station),
-      date: row.date,
-      turbidity_calibrated: Number(row.turbidity_calibrated) || 0,
-      chla_calibrated: Number(row.chla_calibrated) || 0,
-      tss_calibrated: Number(row.tss_calibrated) || 0
-    }));
-
-    const prediction = (extraCsvData.untilJuly5 || []).map(row => ({
-      ...row,
-      stationName: row.station,
-      coordinates: getCoords(row.station),
-      date: row.date
-    }));
-
-    return [
-      ...metals,
-      ...waterQuality,
-      ...prediction
-    ].filter(row => row.coordinates);
-  }, [extraCsvData]);
-
   const maxValues = useMemo(() => {
-    const allRows = [...filteredStations, ...mergedExtraStations];
+    const allRows = [...filteredStations];
     const metals = {};
     const waterQuality = {};
 
@@ -377,7 +321,7 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
     });
 
     return { metals, waterQuality };
-  }, [filteredStations, mergedExtraStations]);
+  }, [filteredStations]);
 
   //Highlight style for hover
   const highlightStyle = {
@@ -395,33 +339,49 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
     );
   };
 
+  const OCEAN_METAL_COLORS = {
+    iron: '#9DAAAA', 
+    chromium_predicted: '#C0350F', 
+    lead_predicted:     '#634081', 
+    zinc_predicted:     '#6BAED6', 
+    arsenic_predicted:  '#DEC0AE', 
+  };
+
   const getMetalStyle = (row, metal) => {
     const value = row[metal];
-    const { level, color: baseColor } = getContaminationLevel(metal, value);
+    const baseColor = OCEAN_METAL_COLORS[metal] || '#1976D2';
     const maxValue = maxValues.metals[metal] || 1;
     const adjustedColor = getIntensityAdjustedColor(baseColor, value, maxValue);
-    
+
+    const { level } = getContaminationLevel(metal, value);
+    let outlineColor = '#4CAF50';
+    if (level === 'Moderate') outlineColor = '#FFC107';
+    if (level === 'High') outlineColor = '#F44336';
+
+    // Use category thresholds for scaling
+    const thresholds = METAL_THRESHOLDS[metal] || { low: 0.01, high: 5 };
+    const radius = getCategoryRadius(value, thresholds);
+
     return {
       fillColor: adjustedColor,
       fillOpacity: 0.8,
-      color: '#333',
-      weight: 1,
-      radius: 26 + (value / maxValue) * 26
+      color: outlineColor,
+      weight: 2,
+      radius
     };
   };
 
   const getWaterQualityStyle = (row, param) => {
     const value = row[param];
-    const { level, color: baseColor } = getContaminationLevel(param, value);
+    const baseColor = WATER_QUALITY_COLORS[param] || '#2196F3';
     const maxValue = maxValues.waterQuality[param] || 1;
     const adjustedColor = getIntensityAdjustedColor(baseColor, value, maxValue);
-    
+
     return {
       fillColor: adjustedColor,
       fillOpacity: 0.7,
-      color: '#333',
       weight: 1,
-      radius: 24 + (value / maxValue) * 24
+      radius: 24
     };
   };
 
@@ -493,10 +453,10 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
   useEffect(() => {
     if (selectedDate) {
       const selDate = dayjs(selectedDate, 'M/D/YYYY').format('YYYY-MM-DD');
-      const matches = mergedExtraStations.filter(row => dayjs(row.date, 'M/D/YYYY').format('YYYY-MM-DD') === selDate);
-      console.log('Matching mergedExtraStations:', matches);
+      const matches = filteredStations.filter(row => dayjs(row.date, 'M/D/YYYY').format('YYYY-MM-DD') === selDate);
+      console.log('Matching filteredStations:', matches);
     }
-  }, [selectedDate, mergedExtraStations]);
+  }, [selectedDate, filteredStations]);
 
   return (
     <>
@@ -522,9 +482,9 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
                       ...Object.fromEntries(keys.map(k => [k, !keys.some(kk => prev.metals[kk])]))
                     }
                   }))}
-                  style={{ accentColor: getContaminationLevel(keys[0], 1).color }}
+                  style={{ accentColor: OCEAN_METAL_COLORS[keys[0]] || '#1976D2' }}
                 />
-                <label style={{ color: '#222', marginLeft: '5px'}}>
+                <label style={{ color: OCEAN_METAL_COLORS[keys[0]] || '#1976D2', marginLeft: '5px' }}>
                   {label}
                 </label>
               </div>
@@ -549,9 +509,9 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
                     ...prev,
                     waterQuality: { ...prev.waterQuality, [param]: !prev.waterQuality[param] }
                   }))}
-                  style={{ accentColor: color }}
+                  style={{ accentColor: WATER_QUALITY_COLORS[param] || '#2196F3' }}
                 />
-                <label style={{ color, marginLeft: '5px' }}>
+                <label style={{ color: WATER_QUALITY_COLORS[param] || '#2196F3', marginLeft: '5px' }}>
                   {paramName.toUpperCase()}
                 </label>
               </div>
@@ -657,40 +617,6 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
               ))}
             </React.Fragment>
           ))}
-
-          {selectedDate && hasActiveLayers() && mergedExtraStations
-            .filter(row => {
-              if (!selectedDate) return true;
-              try {
-                const rowDate = dayjs(row.date, ['YYYY-MM-DD', 'M/D/YYYY'], true).format('YYYY-MM-DD');
-                const selDate = dayjs(selectedDate, ['YYYY-MM-DD', 'M/D/YYYY'], true).format('YYYY-MM-DD');
-                return rowDate === selDate;
-              } catch (e) {
-                return false;
-              }
-            })
-            .map((row, idx) => (
-              <React.Fragment key={`extra-${idx}`}>
-                {METAL_KEYS.filter(metal => activeLayers.metals[metal] && row[metal] !== undefined).map(metal => (
-                  <CircleMarker
-                    key={`extra-metal-${metal}-${idx}`}
-                    center={row.coordinates}
-                    {...getMetalStyle(row, metal)}
-                  >
-                    <Popup>{createStationPopup(row)}</Popup>
-                  </CircleMarker>
-                ))}
-                {WATER_QUALITY_KEYS.filter(param => activeLayers.waterQuality[param] && row[param] !== undefined).map(param => (
-                  <CircleMarker
-                    key={`extra-wq-${param}-${idx}`}
-                    center={row.coordinates}
-                    {...getWaterQualityStyle(row, param)}
-                  >
-                    <Popup>{createStationPopup(row)}</Popup>
-                  </CircleMarker>
-                ))}
-              </React.Fragment>
-            ))}
         </MapContainer>
       </div>
     </>
