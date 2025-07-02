@@ -8,7 +8,7 @@ import './Reports.css';
 import 'react-datepicker/dist/react-datepicker.css';
 
 //Import the CSV file directly
-import contaminationData from './contamination_prediction.csv';
+import contaminationData from './2019-July2025_All_Metals.csv';
 
 //Parameter Classification System
 const parameterGroups = {
