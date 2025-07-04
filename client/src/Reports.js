@@ -16,7 +16,7 @@ const parameterGroups = {
     { 
       value: 'Iron', 
       label: 'Iron (Fe)', 
-      category: 'Metal',
+      category: 'Heavy Metal',
       explanation: 'Essential element but excessive amounts cause water discoloration and bacterial growth.',
       healthEffects: 'High levels may cause metallic taste, staining, and in extreme cases, liver damage.'
     },
@@ -37,14 +37,14 @@ const parameterGroups = {
     { 
       value: 'Arsenic', 
       label: 'Arsenic (As)', 
-      category: 'Metalloid',
+      category: 'Heavy Metal',
       explanation: 'Naturally occurring toxic element that contaminates groundwater in many regions.',
       healthEffects: 'Chronic exposure leads to skin lesions, cancer, and cardiovascular disease.'
     },
     { 
       value: 'Zinc', 
       label: 'Zinc (Zn)', 
-      category: 'Essential Metal',
+      category: 'Heavy Metal',
       explanation: 'Essential nutrient but toxic at high concentrations in aquatic environments.',
       healthEffects: 'Excess zinc can cause nausea, vomiting, and impaired immune function.'
     }
@@ -353,20 +353,22 @@ const previousMeasures = {
 
 // Helper function to get parameter values
 const getParameterValue = (item, parameter) => {
+  if (!item) return 0;
+
   const paramLower = parameter.toLowerCase();
-  
+
   // Special handling for iron
   if (paramLower === 'iron') {
-    return parseFloat(item.iron || item.iron_predicted || 0);
+    return parseFloat(item.iron ?? item.iron_predicted ?? 0);
   }
-  
-  // Standard handling for other parameters
+
   const predictedValue = item[`${paramLower}_predicted`];
   const calibratedValue = item[`${paramLower}_calibrated`];
   const satValue = item[`${paramLower}_sat`];
-  
-  return parseFloat(predictedValue || calibratedValue || satValue || 0);
+
+  return parseFloat(predictedValue ?? calibratedValue ?? satValue ?? 0);
 };
+
 
 const getStationComparisonDescription = (data, parameter) => {
   if (!data || data.length === 0) return "No station data available for comparison.";
@@ -665,11 +667,15 @@ const styles = StyleSheet.create({
 // PDF Document Component with Classification Thresholds
 const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calculateComparisonData }) => {
   const validPresentLevels = getValidPresentLevels(reportData, selectedParameter, isMetal);
-  const worstStation = reportData.reduce((worst, current) => {
-    const currentValue = getParameterValue(current, selectedParameter);
-    const worstValue = getParameterValue(worst, selectedParameter);
-    return currentValue > worstValue ? current : worst;
-  }, reportData[0]);
+  const filteredData = reportData ? reportData.filter(row => row.date === selectedDate) : [];
+  const worstStation = filteredData.length
+  ? filteredData.reduce((worst, current) => {
+      const currentValue = getParameterValue(current, selectedParameter);
+      const worstValue = getParameterValue(worst, selectedParameter);
+      return currentValue > worstValue ? current : worst;
+    }, filteredData[0])
+  : null;
+
 
   const worstLevel = isMetal ? getLevel(selectedParameter, 
     getParameterValue(worstStation, selectedParameter)) : 'N/A';
@@ -681,28 +687,41 @@ const MyDocument = ({ reportData, selectedParameter, selectedDate, isMetal, calc
   ) * 1.2;
 
   const renderMetalExecutiveSummary = () => {
-    const paramInfo = parameterGroups.metals.find(p => p.value === selectedParameter) || {};
+  const paramInfo = parameterGroups.metals.find(p => p.value === selectedParameter) || {};
+
+  if (!worstStation) {
     return (
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Detailed Heavy Metal Contamination Report</Text>
-        <Text style={styles.text}>
-          Parameter: {selectedParameter} ({paramInfo.category})
-        </Text>
-        <Text style={styles.text}>Date: {selectedDate}</Text>
-        <Text style={styles.text}>
-          Scientific Background: {paramInfo.explanation}
-        </Text>
-        <Text style={styles.text}>
-          Health Implications: {paramInfo.healthEffects}
-        </Text>
-        <Text style={styles.text}>
-          Worst Affected Station: {worstStation.station} with {
-            getParameterValue(worstStation, selectedParameter).toFixed(2)
-          } {metalStandards[selectedParameter]?.unit || ''} ({worstLevel} level)
-        </Text>
-      </View>
+      <section className="executive-summary">
+        <h2>1. Detailed Metal Contamination Report</h2>
+        <p>No data available for this date.</p>
+      </section>
     );
-  };
+  }
+
+  return (
+    <section className="executive-summary">
+      <h2>1. Detailed Metal Contamination Report</h2>
+      <div className="parameter-info">
+        <h3>{selectedParameter} ({paramInfo.category})</h3>
+        <p><strong>Scientific Background:</strong> {paramInfo.explanation}</p>
+        <p><strong>Health Implications:</strong> {paramInfo.healthEffects}</p>
+      </div>
+      <div className="findings-summary">
+        <h3>Key Findings</h3>
+        <p>
+          The {selectedDate} monitoring shows {selectedParameter} levels across stations.
+          {worstLevel === 'High' && 
+            ` Critical contamination detected at ${worstStation.station} station (${getParameterValue(worstStation, selectedParameter).toFixed(2)} ${metalStandards[selectedParameter]?.unit || ''}), requiring immediate action.`}
+          {worstLevel === 'Moderate' && 
+            ` Elevated levels at ${worstStation.station} station (${getParameterValue(worstStation, selectedParameter).toFixed(2)} ${metalStandards[selectedParameter]?.unit || ''}), needing preventive measures.`}
+          {worstLevel === 'Low' && 
+            ' All stations show acceptable levels for this parameter.'}
+        </p>
+      </div>
+    </section>
+  );
+};
+
 
   const renderWaterQualityExecutiveSummary = () => {
     const paramInfo = parameterGroups.waterQuality.find(p => p.value === selectedParameter) || {};
@@ -1252,30 +1271,41 @@ const Reports = () => {
 };
 
   const renderMetalExecutiveSummary = () => {
-    const paramInfo = parameterGroups.metals.find(p => p.value === selectedParameter) || {};
+  const paramInfo = parameterGroups.metals.find(p => p.value === selectedParameter) || {};
+
+  if (!worstStation) {
     return (
       <section className="executive-summary">
         <h2>1. Detailed Metal Contamination Report</h2>
-        <div className="parameter-info">
-          <h3>{selectedParameter} ({paramInfo.category})</h3>
-          <p><strong>Scientific Background:</strong> {paramInfo.explanation}</p>
-          <p><strong>Health Implications:</strong> {paramInfo.healthEffects}</p>
-        </div>
-        <div className="findings-summary">
-          <h3>Key Findings</h3>
-          <p>
-            The {selectedDate} monitoring shows {selectedParameter} levels across stations.
-            {worstLevel === 'High' && 
-              ` Critical contamination detected at ${worstStation.station} station (${getParameterValue(worstStation, selectedParameter).toFixed(2)} ${metalStandards[selectedParameter]?.unit || ''}), requiring immediate action.`}
-            {worstLevel === 'Moderate' && 
-              ` Elevated levels at ${worstStation.station} station (${getParameterValue(worstStation, selectedParameter).toFixed(2)} ${metalStandards[selectedParameter]?.unit || ''}), needing preventive measures.`}
-            {worstLevel === 'Low' && 
-              ' All stations show acceptable levels for this parameter.'}
-          </p>
-        </div>
+        <p>No data available for this date.</p>
       </section>
     );
-  };
+  }
+
+  return (
+    <section className="executive-summary">
+      <h2>1. Detailed Metal Contamination Report</h2>
+      <div className="parameter-info">
+        <h3>{selectedParameter} ({paramInfo.category})</h3>
+        <p><strong>Scientific Background:</strong> {paramInfo.explanation}</p>
+        <p><strong>Health Implications:</strong> {paramInfo.healthEffects}</p>
+      </div>
+      <div className="findings-summary">
+        <h3>Key Findings</h3>
+        <p>
+          The {selectedDate} monitoring shows {selectedParameter} levels across stations.
+          {worstLevel === 'High' && 
+            ` Critical contamination detected at ${worstStation.station} station (${getParameterValue(worstStation, selectedParameter).toFixed(2)} ${metalStandards[selectedParameter]?.unit || ''}), requiring immediate action.`}
+          {worstLevel === 'Moderate' && 
+            ` Elevated levels at ${worstStation.station} station (${getParameterValue(worstStation, selectedParameter).toFixed(2)} ${metalStandards[selectedParameter]?.unit || ''}), needing preventive measures.`}
+          {worstLevel === 'Low' && 
+            ' All stations show acceptable levels for this parameter.'}
+        </p>
+      </div>
+    </section>
+  );
+};
+
 
   const renderWaterQualityExecutiveSummary = () => {
     const paramInfo = parameterGroups.waterQuality.find(p => p.value === selectedParameter) || {};
