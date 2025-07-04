@@ -127,12 +127,12 @@ const Profile = ({ setIsLoggedIn }) => {
               {user?.role === 'admin' ? (
                 <>
                   <StatCard value={stats.users} label="Registered Users" icon="users" />
-                  <StatCard value="2,377" label="Reports Generated" icon="reports" />
+                  <StatCard value="2,384" label="Reports Generated" icon="reports" />
                   <StatCard value={stats.stations} label="Monitoring Stations" icon="stations" />
                 </>
               ) : (
                 <>
-                  <StatCard value="2,377" label="Total Reports" icon="reports" /> 
+                  <StatCard value="2,384" label="Total Reports" icon="reports" /> 
                   <StatCard value={stats.stations} label="Monitoring Stations" icon="stations" />
                   <StatCard value="Active" label="Account Status" icon="status" />
                 </>
