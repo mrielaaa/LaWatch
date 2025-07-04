@@ -1614,7 +1614,6 @@ const Reports = () => {
           </table>
           
           {renderActionPlans()}
-          {renderPreviousMeasures()}
           {renderWaterQualityGuidance()}
           
           <section className="summary-action">
