@@ -121,14 +121,6 @@ const METAL_THRESHOLDS = {
   arsenic_predicted: { low: 0.04, high: 0.08 }
 };
 
-const getScaledRadius = (value, min, max) => {
-  const minRadius = 10;
-  const maxRadius = 38;
-  if (value <= min) return minRadius;
-  if (value >= max) return maxRadius;
-  return minRadius + ((value - min) / (max - min)) * (maxRadius - minRadius);
-};
-
 // Define radii for each category
 const CATEGORY_RADII = {
   low:    { min: 10,  max: 38 },
@@ -153,7 +145,7 @@ const getCategoryRadius = (value, thresholds) => {
   } else {
     // High category
     const min = thresholds.high;
-    const max = thresholds.high * 2; // or use max value from your data if available
+    const max = thresholds.high * 2; 
     const { min: minR, max: maxR } = CATEGORY_RADII.high;
     // Clamp to max radius if value exceeds expected max
     return Math.min(maxR, minR + ((value - min) / (max - min)) * (maxR - minR));
@@ -440,11 +432,6 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
                     {metalName.toUpperCase()}: {row[metal].toFixed(4)} {standards?.unit || ''}
                   </h5>
                   <div>Level: <strong style={{ color }}>{level}</strong></div>
-                  <div className="classification">
-                    {row[`${metalName}_predicted_class`] && (
-                      <div>Class: {row[`${metalName}_predicted_class`]}</div>
-                    )}
-                  </div>
                 </div>
               );
             })}
