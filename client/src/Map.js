@@ -46,35 +46,71 @@ const Map = () => {
       });
     };
 
-    const loadAllDates = async () => {
-      await parseCSV('/2019-July2025_All_Metals.csv');
-      const sortedDates = Array.from(dates)
-        .map(d => dayjs(d, ['M/D/YYYY', 'YYYY-MM-DD']).format('M/D/YYYY'))
-        .sort((a, b) => new Date(a) - new Date(b));
-      setAvailableDates(sortedDates);
-      if (sortedDates.length) {
-        setSelectedYear(getYearFromDate(sortedDates[sortedDates.length - 1]));
-      }
-      setIsLoading(false);
-    };
+    // Fix getYearFromDate to handle M/D/YYYY format
+const getYearFromDate = (dateStr) => {
+  if (!dateStr) return '2025';
+  return dayjs(dateStr, 'M/D/YYYY').format('YYYY');
+};
+
+// Update the date loading in useEffect
+const loadAllDates = async () => {
+  const dates = new Set();
+
+  const parseCSV = async (file) => {
+    const response = await fetch(file);
+    const text = await response.text();
+    return new Promise((resolve) => {
+      Papa.parse(text, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+          results.data.forEach(row => {
+            if (row.date) {
+              const dateStr = row.date.trim();
+              if (dayjs(dateStr, 'M/D/YYYY', true).isValid()) {
+                dates.add(dateStr);
+              }
+            }
+          });
+          resolve();
+        },
+      });
+    });
+  };
+
+  await parseCSV('2019-July2025_All_Metals.csv');
+  
+  const sortedDates = Array.from(dates)
+    .sort((a, b) => dayjs(a, 'M/D/YYYY').unix() - dayjs(b, 'M/D/YYYY').unix());
+  
+  setAvailableDates(sortedDates);
+  if (sortedDates.length) {
+    setSelectedDate(sortedDates[sortedDates.length - 1]);
+  }
+  setIsLoading(false);
+};
 
     loadAllDates();
   }, []);
 
-  // Load GeoJSON only for selected year
   const loadGeoJSONData = useCallback(async (year) => {
     setIsLoading(true);
     try {
-      const [agri, ind] = await Promise.all([
-        fetch(`/agricultural_areas_${year}.geojson`).then(r => r.json()),
-        fetch(`/industrial_areas_${year}.geojson`).then(r => r.json())
-      ]);
-      setGeoJSONData([
-        { ...agri, areaType: 'agricultural' },
-        { ...ind, areaType: 'industrial' }
-      ]);
+      if (year >= 2023 && year <= 2025) {
+        const [agri, ind] = await Promise.all([
+          fetch(`/agricultural_areas_${year}.geojson`).then(r => r.json()),
+          fetch(`/industrial_areas_${year}.geojson`).then(r => r.json())
+        ]);
+        setGeoJSONData([
+          { ...agri, areaType: 'agricultural' },
+          { ...ind, areaType: 'industrial' }
+        ]);
+      } else {
+        setGeoJSONData([]);
+      }
     } catch (error) {
-      console.error('Loading error:', error);
+      console.error('GeoJSON loading error:', error);
+      setGeoJSONData([]);
     }
     setIsLoading(false);
   }, []);
