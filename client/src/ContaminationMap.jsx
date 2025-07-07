@@ -31,7 +31,7 @@ const STATION_COORDINATES = {
 
 //Match your actual CSV columns
 const METAL_KEYS = [
-  'iron',              
+  'iron_predicted',              
   'chromium_predicted',
   'lead_predicted',
   'zinc_predicted',
@@ -105,7 +105,7 @@ const WATER_QUALITY_COLORS = {
 
 // Reference min/max for each heavy metal
 const METAL_MIN_MAX = {
-  iron: { min: 0.1152, max: 7.5 },
+  iron_predicted: { min: 0.1152, max: 7.5 },
   chromium_predicted: { min: 0.0005, max: 0.0349 },
   lead_predicted: { min: 0.0021, max: 0.0373 },
   arsenic_predicted: { min: 0.0014, max: 0.0059 },
@@ -114,7 +114,7 @@ const METAL_MIN_MAX = {
 
 // Category thresholds for each metal
 const METAL_THRESHOLDS = {
-  iron: { low: 7.5, high: 35 },
+  iron_predicted: { low: 7.5, high: 35 },
   chromium_predicted: { low: 0.04, high: 0.04 },
   lead_predicted: { low: 0.1, high: 0.2 },
   zinc_predicted: { low: 8, high: 8 },
@@ -364,7 +364,7 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
   };
 
   const OCEAN_METAL_COLORS = {
-    iron: '#9DAAAA', 
+    iron_predicted: '#9DAAAA', 
     chromium_predicted: '#C0350F', 
     lead_predicted:     '#634081', 
     zinc_predicted:     '#6BAED6', 
@@ -484,7 +484,7 @@ const ContaminationMap = ({ geoJSONData = [], selectedDate, activeAreaTypes = {}
           <h4>Heavy Metals</h4>
           {
             [
-              { label: 'IRON', keys: ['iron', 'iron_predicted'] },
+              { label: 'IRON', keys: ['iron_predicted'] },
               { label: 'CHROMIUM', keys: ['chromium_predicted'] },
               { label: 'LEAD', keys: ['lead_predicted'] },
               { label: 'ZINC', keys: ['zinc_predicted'] },
