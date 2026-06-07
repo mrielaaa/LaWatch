@@ -11,7 +11,7 @@ console.log('JWT Secret:', process.env.JWT_SECRET ? '✅ Loaded' : '❌ Missing'
 
 const app = express();
 
-// CORS configuration
+// CORS config
 const corsOptions = {
   origin: ['http://localhost:3000', 'https://lawatchbyaxiombeap.vercel.app'],
   credentials: true,
